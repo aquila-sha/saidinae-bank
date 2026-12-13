@@ -1440,10 +1440,17 @@ html[data-theme="rock"] #print-area h3 { font-family: inherit !important; text-t
                 btn.classList.replace('bg-emerald-500', 'bg-rose-500');
                 isScanning = true;
 
-                html5QrcodeScanner = new Html5Qrcode("qr-reader");
+                html5QrcodeScanner = new Html5Qrcode("qr-reader", {
+                    formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+                    experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+                });
                 html5QrcodeScanner.start(
                     { facingMode: "environment" },
-                    { fps: 10, qrbox: { width: 220, height: 220 } },
+                    {
+                        fps: 15,
+                        qrbox: (w, h) => { const size = Math.floor(Math.min(w, h) * 0.85); return { width: size, height: size }; },
+                        videoConstraints: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } }
+                    },
                     (decodedText) => {
                         // Kamera membaca QR berkali-kali sesaat: abaikan kod yang sama selagi ia masih dihalakan (3s)
                         const code = decodedText.trim();
@@ -1998,12 +2005,12 @@ html[data-theme="rock"] #print-area h3 { font-family: inherit !important; text-t
                 card.innerHTML = `
                     <div class="text-[10px] font-bold uppercase tracking-widest text-slate-500">KAD BANK SAIDINA</div>
                     <div class="font-extrabold text-base text-slate-900 mb-2">${p.name}</div>
-                    <div id="qr-img-${p.id}" class="p-1 bg-white border border-slate-300 rounded"></div>
+                    <div id="qr-img-${p.id}" class="p-3 bg-white border border-slate-300 rounded"></div>
                     <div class="text-[10px] font-mono text-slate-500 mt-1">${p.id}</div>
                 `;
                 pGrid.appendChild(card);
                 new QRCode(document.getElementById(`qr-img-${p.id}`), {
-                    text: p.id, width: 100, height: 100
+                    text: p.id, width: 130, height: 130, correctLevel: QRCode.CorrectLevel.M
                 });
             });
 
@@ -2014,12 +2021,12 @@ html[data-theme="rock"] #print-area h3 { font-family: inherit !important; text-t
                 card.innerHTML = `
                     <div class="w-full text-[9px] font-bold px-1 py-0.5 rounded mb-1 border border-slate-300" style="background-color: ${prop.color}; color: ${textOn(prop.color)}">${prop.group}</div>
                     <div class="font-bold text-xs text-slate-900 leading-tight mb-1.5 h-8 flex items-center">${prop.name}</div>
-                    <div id="qr-img-${prop.id}" class="p-1 bg-white"></div>
+                    <div id="qr-img-${prop.id}" class="p-3 bg-white"></div>
                     <div class="text-[9px] font-mono text-slate-500 mt-1">${prop.id} • ${formatMoney(prop.price)}</div>
                 `;
                 propGrid.appendChild(card);
                 new QRCode(document.getElementById(`qr-img-${prop.id}`), {
-                    text: prop.id, width: 75, height: 75
+                    text: prop.id, width: 110, height: 110, correctLevel: QRCode.CorrectLevel.M
                 });
             });
         }
