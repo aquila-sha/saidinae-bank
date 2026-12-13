@@ -259,6 +259,8 @@ html[data-theme="rock"] #print-area h3 { font-family: inherit !important; text-t
             </div>
 
             <!-- Kad Akaun & Portfolio Setiap Pemain (Paparan Besar) -->
+            <div id="laptop-ranking" class="bg-slate-800 border border-slate-700 rounded-2xl p-4 space-y-2"></div>
+
             <div id="laptop-players-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <!-- Dijana oleh JS -->
             </div>
@@ -1067,7 +1069,36 @@ html[data-theme="rock"] #print-area h3 { font-family: inherit !important; text-t
             }
         }
 
+        // Nilai aset = harga tanah + kos rumah/hotel. Tanah digadai ditolak nilai gadaian.
+        function assetValue(playerId) {
+            return gameState.properties
+                .filter(prop => prop.ownerId === playerId)
+                .reduce((sum, prop) => sum + prop.price - (prop.mortgaged ? prop.mortgage : 0) + prop.houses * prop.houseCost, 0);
+        }
+
+        function netWorth(player) {
+            return player.balance + assetValue(player.id);
+        }
+
+        function renderRanking() {
+            const box = document.getElementById('laptop-ranking');
+            const ranked = gameState.players.slice().sort((a, b) => netWorth(b) - netWorth(a));
+            const rows = ranked.map(p => {
+                const rank = 1 + ranked.filter(o => netWorth(o) > netWorth(p)).length;
+                return `
+                    <div class="flex items-center justify-between gap-3 bg-slate-900 border ${rank === 1 ? 'border-amber-400' : 'border-slate-700'} rounded-xl px-4 py-2">
+                        <span class="text-base sm:text-xl font-extrabold text-white truncate">${rank === 1 ? '🏆' : '#' + rank} ${p.name}</span>
+                        <span class="text-right shrink-0">
+                            <span class="block text-lg sm:text-2xl font-black text-amber-400">${formatMoney(netWorth(p))}</span>
+                            <span class="block text-[11px] text-slate-400">Tunai ${formatMoney(p.balance)} + Aset ${formatMoney(assetValue(p.id))}</span>
+                        </span>
+                    </div>`;
+            }).join('');
+            box.innerHTML = `<div class="text-xs font-bold uppercase text-slate-400">Kedudukan Jumlah Kekayaan</div>${rows}`;
+        }
+
         function renderLaptopDashboard() {
+            renderRanking();
             const edLabel = gameState.edition === 'traveller' ? "Traveller's Set (SPM 78)" : "Edisi Bandar Moden";
             const startFmt = "RM" + (gameState.startMoney || 10000).toLocaleString("en-MY");
             const salFmt = "RM" + (gameState.salaryAmount || 1400).toLocaleString("en-MY");
@@ -1082,7 +1113,7 @@ html[data-theme="rock"] #print-area h3 { font-family: inherit !important; text-t
             grid.innerHTML = gameState.players.map(p => {
                 const style = PLAYER_COLORS[p.colorIdx % PLAYER_COLORS.length];
                 const ownedProps = gameState.properties.filter(prop => prop.ownerId === p.id);
-                const totalAssetValue = ownedProps.reduce((sum, prop) => sum + prop.price + (prop.houses * prop.houseCost), 0);
+                const totalAssetValue = assetValue(p.id);
 
                 const propsBadges = ownedProps.length > 0
                     ? ownedProps.map(prop => {
