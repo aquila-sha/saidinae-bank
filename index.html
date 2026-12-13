@@ -1462,7 +1462,15 @@ html[data-theme="rock"] #print-area h3 { font-family: inherit !important; text-t
                         if (tooSoon) return;
                         lastCamCode = code;
                         lastCamTime = now;
+                        // Tutup kamera sebaik sahaja kad yang sah berjaya dibaca
+                        const validCard = gameState.properties.some(p => p.id === code) || gameState.players.some(p => p.id === code);
+                        if (validCard && isScanning) {
+                            toggleScanner();
+                            showToast("Imbasan Berjaya", "Kad dibaca dan kamera ditutup.");
+                        }
                         handleScannedCode(code);
+                        if (validCard && scanCallback) showToast("Kad Hartanah Dibaca", "Untuk imbas kad pemain, tekan Mula Imbas Kamera sekali lagi.");
+                        if (validCard) document.getElementById('action-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                     },
                     (errorMessage) => { /* Abaikan ralat frame kosong */ }
                 ).catch(err => {
