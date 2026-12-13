@@ -1,0 +1,2132 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saidina Electronic Banking</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- HTML5 QR Code Scanner Library -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <!-- QR Code Generator Library (untuk cetak kad) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Tone.js untuk kesan bunyi mesin POS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>try{var __t=localStorage.getItem('saidina_theme');if(__t==='macaron'||__t==='rock')document.documentElement.setAttribute('data-theme',__t);}catch(e){}</script>
+    <style>
+        body { font-family: 'Inter', sans-serif; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+
+        /* ================= TEMA PAPARAN (Asal / Candy Macaron / Rock) ================= */
+        html[data-theme="macaron"] {
+            --bg: #fde8f3; --bg-img: radial-gradient(circle at 12% 18%, #ffd0e6 0 90px, transparent 91px), radial-gradient(circle at 88% 12%, #d8cbff 0 110px, transparent 111px), radial-gradient(circle at 80% 85%, #c4f3e2 0 130px, transparent 131px), radial-gradient(circle at 8% 90%, #fff1b8 0 80px, transparent 81px), linear-gradient(160deg,#ffeaf5,#efe9ff 55%,#e3fbf1);
+            --card:#fff8fc; --card2:#ffe3f0; --inset:#ffffff; --line:#f5c2da; --ink:#4a2c55; --ink2:#664677; --muted:#9a7aa6;
+            --accent:#ff86bd; --accent-hover:#ff6aae; --on-accent:#4a1235; --on-badge:#3a1f45;
+            --overlay:rgba(90,50,100,.38); --toast-ok:#e0fbf1; --toast-ok-b:#5fd3b8; --toast-err:#ffe0e8; --toast-err-b:#ff6b8b;
+            --hero:linear-gradient(135deg,#ffd0e6,#d8cbff 55%,#c4f3e2);
+            --t-emerald:#0f8f78; --t-rose:#d6336c; --t-blue:#3b63d8; --t-amber:#b7701a; --t-purple:#8e44ad; --t-cyan:#0e8fa3; --t-indigo:#5b4bd1;
+            --shadow:0 8px 22px rgba(214,120,170,.20); --r-lg:14px; --r-xl:18px; --r-2xl:26px;
+            --font-head: ui-rounded,"SF Pro Rounded","Nunito","Trebuchet MS","Segoe UI",sans-serif; --head-tf:none; --head-ls:0;
+        }
+        html[data-theme="rock"] {
+            --bg:#0a0a0b; --bg-img: radial-gradient(ellipse at 50% -10%, rgba(220,38,38,.28), transparent 60%), repeating-linear-gradient(115deg, rgba(255,255,255,.025) 0 2px, transparent 2px 14px);
+            --card:#151516; --card2:#252527; --inset:#0d0d0e; --line:#4a1a1d; --ink:#f4f1ea; --ink2:#d8d3c6; --muted:#9d968a;
+            --accent:#dc2626; --accent-hover:#ef4444; --on-accent:#ffffff; --on-badge:#0a0a0b;
+            --overlay:rgba(0,0,0,.82); --toast-ok:#1c1c1e; --toast-ok-b:#dc2626; --toast-err:#3b0a0a; --toast-err-b:#ff4b4b;
+            --hero:linear-gradient(135deg,#2a0606,#111113 55%,#3b0d0d);
+            --t-emerald:#facc15; --t-rose:#fb7185; --t-blue:#60a5fa; --t-amber:#fbbf24; --t-purple:#c084fc; --t-cyan:#22d3ee; --t-indigo:#a5b4fc;
+            --shadow:4px 4px 0 #7f1d1d; --r-lg:4px; --r-xl:5px; --r-2xl:6px;
+            --font-head: Impact,Haettenschweiler,"Arial Narrow Bold","Arial Black",sans-serif; --head-tf:uppercase; --head-ls:.06em;
+        }
+html[data-theme="macaron"] body,
+html[data-theme="rock"] body { background-color: var(--bg) !important; background-image: var(--bg-img) !important; background-attachment: fixed !important; color: var(--ink) !important; }
+html[data-theme="macaron"] [class*="bg-slate-7"],
+html[data-theme="rock"] [class*="bg-slate-7"] { background-color: var(--card2) !important; }
+html[data-theme="macaron"] [class*="bg-slate-8"],
+html[data-theme="rock"] [class*="bg-slate-8"] { background-color: var(--card) !important; }
+html[data-theme="macaron"] [class*="bg-slate-9"],
+html[data-theme="rock"] [class*="bg-slate-9"] { background-color: var(--inset) !important; }
+html[data-theme="macaron"] [class*="bg-slate-950/"],
+html[data-theme="rock"] [class*="bg-slate-950/"] { background-color: var(--overlay) !important; }
+html[data-theme="macaron"] [class*="hover:bg-slate-"]:hover,
+html[data-theme="rock"] [class*="hover:bg-slate-"]:hover { background-color: var(--card2) !important; }
+html[data-theme="macaron"] [class*="border-slate-"],
+html[data-theme="rock"] [class*="border-slate-"] { border-color: var(--line) !important; }
+html[data-theme="macaron"] .text-white,
+html[data-theme="rock"] .text-white,
+html[data-theme="macaron"] .text-slate-100,
+html[data-theme="rock"] .text-slate-100,
+html[data-theme="macaron"] .text-slate-200,
+html[data-theme="rock"] .text-slate-200 { color: var(--ink) !important; }
+html[data-theme="macaron"] .text-slate-300,
+html[data-theme="rock"] .text-slate-300 { color: var(--ink2) !important; }
+html[data-theme="macaron"] .text-slate-400,
+html[data-theme="rock"] .text-slate-400,
+html[data-theme="macaron"] .text-slate-500,
+html[data-theme="rock"] .text-slate-500 { color: var(--muted) !important; }
+html[data-theme="macaron"] .hover\:text-white:hover,
+html[data-theme="rock"] .hover\:text-white:hover { color: var(--ink) !important; }
+html[data-theme="macaron"] .text-slate-950,
+html[data-theme="rock"] .text-slate-950 { color: var(--on-badge) !important; }
+html[data-theme="macaron"] [class*="text-emerald-"],
+html[data-theme="rock"] [class*="text-emerald-"] { color: var(--t-emerald) !important; }
+html[data-theme="macaron"] [class*="text-rose-"],
+html[data-theme="rock"] [class*="text-rose-"] { color: var(--t-rose) !important; }
+html[data-theme="macaron"] [class*="text-blue-"],
+html[data-theme="rock"] [class*="text-blue-"] { color: var(--t-blue) !important; }
+html[data-theme="macaron"] [class*="text-amber-"],
+html[data-theme="rock"] [class*="text-amber-"] { color: var(--t-amber) !important; }
+html[data-theme="macaron"] [class*="text-purple-"],
+html[data-theme="rock"] [class*="text-purple-"] { color: var(--t-purple) !important; }
+html[data-theme="macaron"] [class*="text-cyan-"],
+html[data-theme="rock"] [class*="text-cyan-"] { color: var(--t-cyan) !important; }
+html[data-theme="macaron"] [class*="text-indigo-"],
+html[data-theme="rock"] [class*="text-indigo-"] { color: var(--t-indigo) !important; }
+/* butang berwarna pekat kekal teks putih (kecuali butang aksen) */
+html[data-theme="macaron"] .text-white[class*="bg-rose"],
+html[data-theme="rock"] .text-white[class*="bg-rose"],
+html[data-theme="macaron"] .text-white[class*="bg-blue-"],
+html[data-theme="rock"] .text-white[class*="bg-blue-"],
+html[data-theme="macaron"] .text-white[class*="bg-indigo"],
+html[data-theme="rock"] .text-white[class*="bg-indigo"],
+html[data-theme="macaron"] .text-white[class*="bg-amber"],
+html[data-theme="rock"] .text-white[class*="bg-amber"],
+html[data-theme="macaron"] .text-white[class*="bg-purple"],
+html[data-theme="rock"] .text-white[class*="bg-purple"] { color: #fff !important; }
+/* aksen utama (butang hijau asal) */
+html[data-theme="macaron"] [class*="hover:bg-emerald"],
+html[data-theme="rock"] [class*="hover:bg-emerald"],
+html[data-theme="macaron"] .tab-btn[class*="bg-emerald"],
+html[data-theme="rock"] .tab-btn[class*="bg-emerald"],
+html[data-theme="macaron"] .brand-logo,
+html[data-theme="rock"] .brand-logo { background-color: var(--accent) !important; color: var(--on-accent) !important; }
+html[data-theme="macaron"] [class*="hover:bg-emerald"]:hover,
+html[data-theme="rock"] [class*="hover:bg-emerald"]:hover { background-color: var(--accent-hover) !important; }
+html[data-theme="macaron"] [class*="bg-emerald-500/20"],
+html[data-theme="rock"] [class*="bg-emerald-500/20"] { background-color: var(--card2) !important; }
+html[data-theme="macaron"] [class*="border-emerald-500"]:not([class*="hover:"]),
+html[data-theme="rock"] [class*="border-emerald-500"]:not([class*="hover:"]) { border-color: var(--accent) !important; }
+html[data-theme="macaron"] [class*="hover:border-emerald-500"]:hover,
+html[data-theme="rock"] [class*="hover:border-emerald-500"]:hover { border-color: var(--accent) !important; }
+html[data-theme="macaron"] [class*="accent-emerald"],
+html[data-theme="rock"] [class*="accent-emerald"] { accent-color: var(--accent) !important; }
+html[data-theme="macaron"] [class*="bg-emerald-950"],
+html[data-theme="rock"] [class*="bg-emerald-950"] { background-color: var(--toast-ok) !important; border-color: var(--toast-ok-b) !important; color: var(--ink) !important; }
+html[data-theme="macaron"] [class*="bg-rose-950"],
+html[data-theme="rock"] [class*="bg-rose-950"] { background-color: var(--toast-err) !important; border-color: var(--toast-err-b) !important; color: var(--ink) !important; }
+html[data-theme="macaron"] [class*="from-indigo-900"],
+html[data-theme="rock"] [class*="from-indigo-900"] { background-image: var(--hero) !important; }
+/* bentuk & bayang */
+html[data-theme="macaron"] .rounded-lg,
+html[data-theme="rock"] .rounded-lg { border-radius: var(--r-lg) !important; }
+html[data-theme="macaron"] .rounded-xl,
+html[data-theme="rock"] .rounded-xl { border-radius: var(--r-xl) !important; }
+html[data-theme="macaron"] .rounded-2xl,
+html[data-theme="rock"] .rounded-2xl { border-radius: var(--r-2xl) !important; }
+html[data-theme="macaron"] [class*="bg-slate-8"].rounded-2xl,
+html[data-theme="rock"] [class*="bg-slate-8"].rounded-2xl,
+html[data-theme="macaron"] [class*="bg-slate-8"].rounded-xl,
+html[data-theme="rock"] [class*="bg-slate-8"].rounded-xl,
+html[data-theme="macaron"] header,
+html[data-theme="rock"] header { box-shadow: var(--shadow); }
+html[data-theme="macaron"] h1,
+html[data-theme="rock"] h1,
+html[data-theme="macaron"] h2,
+html[data-theme="rock"] h2,
+html[data-theme="macaron"] h3,
+html[data-theme="rock"] h3,
+html[data-theme="macaron"] h4,
+html[data-theme="rock"] h4,
+html[data-theme="macaron"] .brand-logo,
+html[data-theme="rock"] .brand-logo { font-family: var(--font-head) !important; text-transform: var(--head-tf); letter-spacing: var(--head-ls); }
+html[data-theme="macaron"] body, html[data-theme="macaron"] button, html[data-theme="macaron"] input, html[data-theme="macaron"] select { font-family: var(--font-head) !important; }
+html[data-theme="rock"] button { text-transform: uppercase; letter-spacing: .03em; }
+html[data-theme="rock"] header { border-bottom: 3px solid #dc2626 !important; }
+html[data-theme="macaron"] header { border-bottom: 3px dashed #ff9fcb !important; }
+/* kad QR untuk cetakan sentiasa kekal putih-hitam */
+html[data-theme="macaron"] #print-area [class*="border-slate-"],
+html[data-theme="rock"] #print-area [class*="border-slate-"] { border-color: #94a3b8 !important; }
+html[data-theme="macaron"] #print-area .text-slate-900,
+html[data-theme="rock"] #print-area .text-slate-900 { color: #0f172a !important; }
+html[data-theme="macaron"] #print-area .text-slate-500,
+html[data-theme="rock"] #print-area .text-slate-500 { color: #64748b !important; }
+html[data-theme="macaron"] #print-area .text-slate-700,
+html[data-theme="rock"] #print-area .text-slate-700 { color: #334155 !important; }
+html[data-theme="macaron"] #print-area h1,
+html[data-theme="rock"] #print-area h1,
+html[data-theme="macaron"] #print-area h2,
+html[data-theme="rock"] #print-area h2,
+html[data-theme="macaron"] #print-area h3,
+html[data-theme="rock"] #print-area h3 { font-family: inherit !important; text-transform: none; letter-spacing: 0; color: #0f172a !important; }
+@media print { html[data-theme] body { background: #fff !important; } }
+
+        /* Sembunyikan elemen semasa mencetak kad QR */
+        @media print {
+            body * { visibility: hidden; }
+            #print-area, #print-area * { visibility: visible; }
+            #print-area { position: absolute; left: 0; top: 0; width: 100%; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- Header / Bar Navigasi Responsif Telefon Pintar -->
+    <header class="bg-slate-800/95 backdrop-blur-md border-b border-slate-700 p-2.5 sm:p-4 sticky top-0 z-30 shadow-lg">
+        <div class="max-w-4xl mx-auto flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="brand-logo bg-emerald-500 text-slate-900 font-extrabold px-2.5 py-0.5 rounded-lg text-sm sm:text-lg tracking-wider">
+                        SAIDINA
+                    </div>
+                    <span class="font-bold text-slate-200 text-xs sm:text-base">E-BANKING POS</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <select id="theme-select" onchange="setTheme(this.value)" title="Tukar tema paparan" class="text-[11px] bg-slate-700 border border-slate-600 text-slate-200 rounded-lg px-1.5 py-1 font-semibold max-w-[110px]">
+                        <option value="asal">🌑 Asal</option>
+                        <option value="macaron">🍬 Macaron</option>
+                        <option value="rock">🎸 Rock</option>
+                    </select>
+                    <span id="cloud-status-badge" class="text-[10px] bg-slate-700 text-slate-300 px-2 py-0.5 rounded-full font-semibold">Lokal</span>
+                    <button onclick="openSyncModal()" class="text-[11px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                        <span>📡</span> <span class="hidden sm:inline">Live Sync /</span> <span>Laptop</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Tab Navigasi Grid 4 Lajur pada Skrin Kecil -->
+            <nav id="main-nav" class="grid grid-cols-4 sm:flex gap-1 sm:gap-2 bg-slate-900 p-1 rounded-xl w-full sm:w-auto">
+                <button onclick="switchTab('terminal')" id="tab-terminal" class="tab-btn px-2 py-2 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold bg-emerald-600 text-white transition text-center truncate">
+                    Terminal
+                </button>
+                <button onclick="switchTab('properties')" id="tab-properties" class="tab-btn px-2 py-2 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold text-slate-400 hover:text-white transition text-center truncate">
+                    Hartanah
+                </button>
+                <button onclick="switchTab('cards')" id="tab-cards" class="tab-btn px-2 py-2 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold text-slate-400 hover:text-white transition text-center truncate">
+                    Kad QR
+                </button>
+                <button onclick="switchTab('setup')" id="tab-setup" class="tab-btn px-2 py-2 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold text-slate-400 hover:text-white transition text-center truncate">
+                    Tetapan
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Kandungan Utama -->
+    <main id="main-container" class="flex-grow max-w-4xl w-full mx-auto p-3 sm:p-4 space-y-4 sm:space-y-6">
+
+        <!-- Notifikasi / Mesej Status (Pengganti Alert) -->
+        <div id="toast-box" class="hidden fixed bottom-4 right-3 left-3 sm:left-auto sm:w-96 z-50 p-3.5 rounded-2xl shadow-2xl border transition-all duration-300 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <span id="toast-icon" class="text-xl">✅</span>
+                <div>
+                    <h4 id="toast-title" class="font-bold text-sm">Berjaya</h4>
+                    <p id="toast-msg" class="text-xs opacity-90">Transaksi selesai.</p>
+                </div>
+            </div>
+            <button onclick="hideToast()" class="text-slate-400 hover:text-white font-bold px-2">✕</button>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MOD PAPARAN LAPTOP / TV (LIVE SPECTATOR)   -->
+        <!-- ========================================== -->
+        <section id="view-laptop" class="hidden space-y-5">
+            <div class="bg-gradient-to-r from-indigo-900/90 via-slate-800 to-emerald-900/80 border border-indigo-500/40 rounded-2xl p-4 sm:p-6 shadow-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span class="text-xs font-extrabold uppercase tracking-widest text-emerald-400">PAPARAN LANGSUNG PEMAIN (LIVE DASHBOARD)</span>
+                    </div>
+                    <h1 class="text-xl sm:text-3xl font-extrabold text-white mt-1">Bilik Permainan: <span id="laptop-room-code" class="text-amber-400 font-mono">----</span></h1>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-0.5" id="laptop-edition-info">Menunggu kemas kini daripada Terminal Banker...</p>
+                </div>
+                <div class="flex gap-2 w-full sm:w-auto">
+                    <button onclick="toggleLaptopMode(false)" class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition">
+                        📱 Tukar ke Mod Banker
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sorotan Transaksi Terkini (Banner Besar) -->
+            <div id="laptop-latest-banner" class="bg-slate-800/90 border-2 border-emerald-500/50 rounded-2xl p-4 sm:p-5 shadow-lg flex items-center gap-3">
+                <div class="bg-emerald-500/20 text-emerald-400 p-3 rounded-xl text-2xl shrink-0">📢</div>
+                <div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Aktiviti Terkini</div>
+                    <div id="laptop-latest-msg" class="text-sm sm:text-lg font-bold text-white mt-0.5">Sedia untuk memulakan permainan Saidina!</div>
+                </div>
+            </div>
+
+            <!-- Kad Akaun & Portfolio Setiap Pemain (Paparan Besar) -->
+            <div id="laptop-players-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Dijana oleh JS -->
+            </div>
+
+            <!-- Sejarah Transaksi Langsung -->
+            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3">📜 Rekod Perjalanan Permainan</h3>
+                <div id="laptop-transaction-log" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-sm"></div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 1: TERMINAL UTAMA (TRANSAKSI & BAKI)   -->
+        <!-- ========================================== -->
+        <section id="view-terminal" class="space-y-4 sm:space-y-6">
+            
+            <!-- Kad Baki Pemain -->
+            <div>
+                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-0.5 mb-2.5">
+                    <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-400">Akaun Pemain Semasa</h2>
+                    <span class="text-[11px] sm:text-xs text-slate-400 truncate" id="currency-badge">Edisi: Traveller's Set (SPM 78)</span>
+                </div>
+                <div id="players-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
+                    <!-- Dijana oleh JavaScript -->
+                </div>
+            </div>
+
+            <!-- Mesin POS / Pengimbas Pintar -->
+            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-3.5 sm:p-5 shadow-xl space-y-3.5 sm:space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2.5 border-b border-slate-700 pb-3">
+                    <div>
+                        <h3 class="font-bold text-base sm:text-lg text-emerald-400 flex items-center gap-2">
+                            <span>📷</span> Terminal Imbasan Pintar
+                        </h3>
+                        <p class="text-[11px] sm:text-xs text-slate-400">Imbas kad hartanah untuk beli/bayar sewa secara automatik, atau imbas kad pemain.</p>
+                    </div>
+                    <button id="btn-toggle-cam" onclick="toggleScanner()" class="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] text-slate-950 font-bold px-4 py-3 sm:py-2.5 rounded-xl text-sm shadow-lg transition flex items-center justify-center gap-2">
+                        <span>Mula Imbas Kamera</span>
+                    </button>
+                </div>
+
+                <!-- Paparan Kamera QR -->
+                <div id="scanner-container" class="hidden flex-col items-center bg-slate-950 rounded-xl p-3 sm:p-4 border border-slate-700">
+                    <div id="qr-reader" class="w-full max-w-xs sm:max-w-sm rounded-lg overflow-hidden"></div>
+                    <p id="scanner-instruction" class="mt-2.5 text-xs sm:text-sm font-semibold text-amber-400 text-center animate-pulse">
+                        Halakan kamera ke Kad Hartanah atau Kad Pemain...
+                    </p>
+                </div>
+
+                <!-- Simulasi Imbasan (Untuk Uji Tanpa Kamera / Backup) -->
+                <div class="bg-slate-900/70 p-2.5 sm:p-3 rounded-xl border border-slate-700/70">
+                    <p class="text-[11px] sm:text-xs text-slate-400 mb-2 font-semibold">⚡ Simulasi Pantas (Jika kamera tidak digunakan):</p>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <select id="sim-code-select" class="bg-slate-800 border border-slate-600 text-xs sm:text-sm rounded-lg px-2.5 py-2.5 w-full sm:flex-grow text-slate-200">
+                            <option value="">-- Pilih Kad untuk Simulasi Imbasan --</option>
+                            <optgroup label="Kad Pemain" id="sim-opt-players"></optgroup>
+                            <optgroup label="Kad Hartanah & Ladang" id="sim-opt-props"></optgroup>
+                        </select>
+                        <button onclick="simulateScan()" class="w-full sm:w-auto shrink-0 bg-slate-700 hover:bg-slate-600 active:scale-[0.99] text-white font-semibold px-4 py-2.5 rounded-lg text-xs sm:text-sm transition">
+                            Imbas Kad Ini
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Panel Tindakan Dinamik (Muncul selepas imbas kad atau tekan butang manual) -->
+                <div id="action-panel" class="hidden bg-slate-900 border-2 border-emerald-500/50 rounded-xl p-3 sm:p-4 space-y-3">
+                    <div class="flex justify-between items-start gap-2">
+                        <div class="min-w-0">
+                            <span id="action-badge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">HARTANAH DIKESAN</span>
+                            <h4 id="action-title" class="text-base sm:text-xl font-extrabold text-white mt-1 break-words">Jalan Tuanku Abdul Rahman</h4>
+                            <p id="action-subtitle" class="text-xs text-slate-400">Status: Belum Dimiliki</p>
+                        </div>
+                        <button onclick="closeActionPanel()" class="shrink-0 text-slate-400 hover:text-white bg-slate-800 px-3 py-1.5 rounded-lg text-xs font-semibold">Batal</button>
+                    </div>
+
+                    <!-- Kandungan Dinamik Tindakan -->
+                    <div id="action-body" class="space-y-3">
+                        <!-- Diisi oleh JS -->
+                    </div>
+                </div>
+
+                <!-- Butang Transaksi Manual (Gaji, Keputusan, Nasib) -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+                    <button onclick="openManualModal('salary')" class="bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-300 p-3 rounded-xl text-xs font-bold flex flex-col items-center gap-1 transition">
+                        <span class="text-lg">🏁</span>
+                        <span>Lulus MULA (+Gaji)</span>
+                    </button>
+                    <button onclick="openManualModal('receive')" class="bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 p-3 rounded-xl text-xs font-bold flex flex-col items-center gap-1 transition">
+                        <span class="text-lg">🎁</span>
+                        <span>Terima Dari Bank</span>
+                    </button>
+                    <button onclick="openManualModal('pay')" class="bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 p-3 rounded-xl text-xs font-bold flex flex-col items-center gap-1 transition">
+                        <span class="text-lg">💸</span>
+                        <span>Bayar Ke Bank</span>
+                    </button>
+                    <button onclick="openManualModal('transfer')" class="bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/40 text-amber-300 p-3 rounded-xl text-xs font-bold flex flex-col items-center gap-1 transition">
+                        <span class="text-lg">🤝</span>
+                        <span>Pindah Pemain</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Rekod Sejarah Transaksi -->
+            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3">Sejarah Transaksi Terkini</h3>
+                <div id="transaction-log" class="space-y-2 max-h-60 overflow-y-auto pr-1 text-sm">
+                    <p class="text-slate-500 text-xs italic">Belum ada transaksi direkodkan.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: SENARAI & STATUS HARTANAH           -->
+        <!-- ========================================== -->
+        <section id="view-properties" class="hidden space-y-4">
+            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-white">Pangkalan Data Hartanah (<span id="edition-label-prop">Traveller's Set</span>)</h2>
+                        <p class="text-xs text-slate-400">Klik mana-mana kad untuk urusan, atau tekan ikon pensel (✏️) untuk ubah harga jika kad fizikal anda berbeza.</p>
+                    </div>
+                    <input type="text" id="prop-search" onkeyup="renderPropertiesList()" placeholder="Cari bandar / jalan..." class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white w-full sm:w-56">
+                </div>
+
+                <div id="properties-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Dijana oleh JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: PENJANA KAD QR (UNTUK CETAKAN)      -->
+        <!-- ========================================== -->
+        <section id="view-cards" class="hidden space-y-4">
+            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 flex flex-col sm:flex-row justify-between items-center gap-4 no-print">
+                <div>
+                    <h2 class="text-lg font-bold text-white">Cetak Kad Bank & Kad Hartanah QR</h2>
+                    <p class="text-xs text-slate-400">Cetak halaman ini atau simpan sebagai PDF, gunting kod QR, dan lekatkan pada kad bank pemain serta kad geran tanah Saidina anda.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 shrink-0">
+                    <button onclick="printQRCards()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-sm shadow-lg transition">
+                        🖨️ Cetak / Simpan PDF
+                    </button>
+                </div>
+            </div>
+
+            <div id="print-area" class="bg-white text-slate-900 p-6 rounded-2xl space-y-6">
+                <div>
+                    <h3 class="font-extrabold text-lg border-b-2 border-slate-900 pb-1 mb-3">1. KAD BANK PEMAIN</h3>
+                    <div id="qr-players-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
+                </div>
+                <div>
+                    <h3 class="font-extrabold text-lg border-b-2 border-slate-900 pb-1 mb-3">2. PELEKAT QR GERAN HARTANAH</h3>
+                    <div id="qr-properties-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: TETAPAN PERMAINAN BARU              -->
+        <!-- ========================================== -->
+        <section id="view-setup" class="hidden space-y-4">
+            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 space-y-5">
+                <div>
+                    <h2 class="text-lg font-bold text-white">Tetapan Permainan Baru (Versi 2)</h2>
+                    <p class="text-xs text-slate-400">Pilih set papan Saidina anda dan masukkan nama pemain untuk memulakan sesi baru.</p>
+                </div>
+
+                <!-- Pilihan Edisi Papan Saidina -->
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-400 mb-2">1. Pilih Edisi Papan Saidina</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="cursor-pointer border border-slate-600 bg-slate-900 p-3 rounded-xl flex items-center gap-3 hover:border-emerald-500">
+                            <input type="radio" name="board_edition" value="traveller" checked class="accent-emerald-500 w-4 h-4">
+                            <div>
+                                <div class="font-bold text-sm text-emerald-400">Traveller's Set (SPM 78)</div>
+                                <div class="text-xs text-slate-400">22 Bandar (Kangar, Batu Pahat, Sibu...) + 4 Ladang + 2 Utiliti</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer border border-slate-600 bg-slate-900 p-3 rounded-xl flex items-center gap-3 hover:border-emerald-500">
+                            <input type="radio" name="board_edition" value="modern" class="accent-emerald-500 w-4 h-4">
+                            <div>
+                                <div class="font-bold text-sm text-white">Edisi Bandar & Stesen</div>
+                                <div class="text-xs text-slate-400">Jalan Petaling, Bangsar, KTM, KLIA...</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Pilihan Skala Mata Wang -->
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-400 mb-2">2. Tetapan Modal & Gaji Papan Anda</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                        <label onclick="applyPresetValues(10000, 1400, 10)" class="cursor-pointer border border-slate-600 bg-slate-900 p-3 rounded-xl flex items-center gap-3 hover:border-emerald-500">
+                            <input type="radio" name="currency_preset" value="traveller_custom" checked class="accent-emerald-500 w-4 h-4">
+                            <div>
+                                <div class="font-bold text-sm text-emerald-400">Traveller's Set Anda (Laluan Rasmi)</div>
+                                <div class="text-xs text-slate-400">Modal: RM10,000 | Gaji MULA: RM1,400</div>
+                            </div>
+                        </label>
+                        <label onclick="applyPresetValues(15000, 2000, 10)" class="cursor-pointer border border-slate-600 bg-slate-900 p-3 rounded-xl flex items-center gap-3 hover:border-emerald-500">
+                            <input type="radio" name="currency_preset" value="standard_10" class="accent-emerald-500 w-4 h-4">
+                            <div>
+                                <div class="font-bold text-sm text-white">Standard Ribuan (x10)</div>
+                                <div class="text-xs text-slate-400">Modal: RM15,000 | Gaji MULA: RM2,000</div>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-900/60 p-3 rounded-xl border border-slate-700">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Modal Mula (RM)</label>
+                            <input type="number" id="setup-start-money" value="10000" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2.5 py-2 text-sm font-bold text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Gaji MULA (RM)</label>
+                            <input type="number" id="setup-salary-money" value="1400" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2.5 py-2 text-sm font-bold text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Skala Harga (Edisi Moden sahaja)</label>
+                            <select id="setup-prop-scale" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-2 text-sm font-bold text-white">
+                                <option value="10" selected>x10 (Ribuan)</option>
+                                <option value="1">x1 (Ratusan)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Peraturan Pembinaan Rumah -->
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-400 mb-2">3. Peraturan Pembelian Rumah / Hotel</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="cursor-pointer border border-slate-600 bg-slate-900 p-3 rounded-xl flex items-center gap-3 hover:border-emerald-500">
+                            <input type="radio" name="build_rule" value="all" checked class="accent-emerald-500 w-4 h-4">
+                            <div>
+                                <div class="font-bold text-sm text-emerald-400">Perlu miliki semua tapak</div>
+                                <div class="text-xs text-slate-400">Rumah hanya boleh dibeli selepas memiliki semua tapak dalam kumpulan warna itu.</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer border border-slate-600 bg-slate-900 p-3 rounded-xl flex items-center gap-3 hover:border-emerald-500">
+                            <input type="radio" name="build_rule" value="free" class="accent-emerald-500 w-4 h-4">
+                            <div>
+                                <div class="font-bold text-sm text-white">Bebas (tanpa syarat tapak)</div>
+                                <div class="text-xs text-slate-400">Rumah boleh dibeli di mana-mana tapak yang dimiliki, walaupun belum lengkap satu kumpulan.</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Nama Pemain -->
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-400 mb-2">4. Senarai Pemain (2 hingga 6 Pemain)</label>
+                    <div id="setup-players-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Input dijana oleh JS -->
+                    </div>
+                </div>
+
+                <div class="pt-2 flex flex-wrap gap-3">
+                    <button onclick="resetAndStartGame()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold px-6 py-3 rounded-xl text-sm shadow-lg transition">
+                        🚀 Mulakan Permainan Baru (Reset Semua)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- MODAL TRANSAKSI MANUAL & SUNTING HARTANAH  -->
+    <!-- ========================================== -->
+    <div id="manual-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+                <h3 id="modal-title" class="font-bold text-lg text-white">Transaksi Bank</h3>
+                <button onclick="closeManualModal()" class="text-slate-400 hover:text-white font-bold">✕</button>
+            </div>
+            
+            <div id="modal-content" class="space-y-4">
+                <!-- Diisi secara dinamik -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL SAMBUNGAN LIVE SYNC (PHONE <-> LAPTOP)-->
+    <!-- ========================================== -->
+    <div id="sync-modal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-800 border border-indigo-500/50 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+                <h3 class="font-bold text-lg text-white flex items-center gap-2">
+                    <span>📡</span> Sambungan Live (Telefon & Laptop)
+                </h3>
+                <button onclick="closeSyncModal()" class="text-slate-400 hover:text-white font-bold">✕</button>
+            </div>
+
+            <div class="space-y-4 text-xs sm:text-sm text-slate-300">
+                <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3.5 space-y-2">
+                    <div class="font-bold text-emerald-400">1. Untuk Telefon (Terminal Banker)</div>
+                    <p class="text-xs text-slate-400">Cipta bilik permainan supaya setiap transaksi yang diimbas di telefon terus dipaparkan ke laptop.</p>
+                    <div id="host-room-box" class="pt-1">
+                        <button onclick="hostLiveRoom()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs sm:text-sm transition">
+                            🚀 Cipta Kod Bilik Baru (Host)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3.5 space-y-2.5">
+                    <div class="font-bold text-indigo-400">2. Untuk Laptop / TV (Paparan Semua Pemain)</div>
+                    <p class="text-xs text-slate-400">Masukkan Kod Bilik dari telefon Banker untuk memaparkan papan skor langsung:</p>
+                    <div class="flex gap-2">
+                        <input type="text" id="join-room-input" maxlength="8" placeholder="Contoh: SDN-482" class="uppercase bg-slate-800 border border-slate-600 rounded-xl px-3 py-2.5 text-sm font-mono font-bold text-white w-full tracking-wider">
+                        <button onclick="joinLiveRoom(true)" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm shrink-0">
+                            Sambung
+                        </button>
+                    </div>
+                </div>
+
+                <div id="active-sync-controls" class="hidden flex justify-between items-center pt-2 border-t border-slate-700">
+                    <button onclick="toggleLaptopMode(!isLaptopMode); closeSyncModal();" class="text-indigo-400 hover:underline font-bold text-xs">
+                        🖥️ Tukar Paparan Laptop / Banker
+                    </button>
+                    <button onclick="disconnectLiveRoom()" class="text-rose-400 hover:underline font-semibold text-xs">
+                        Putuskan Sambungan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Konfigurasi Awan Selamat (Beralih ke mod tempatan secara automatik jika tiada internet/konfigurasi)
+        window.cloudSync = {
+            enabled: false,
+            db: null,
+            user: null,
+            roomCode: null,
+            unsubscribe: null,
+            appId: typeof __app_id !== 'undefined' ? __app_id : 'saidina-ebanking-default'
+        };
+
+        async function initCloudBackend() {
+            try {
+                if (typeof __firebase_config === 'undefined') return;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                const db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                window.cloudSync.db = db;
+                window.cloudSync.user = auth.currentUser;
+                window.cloudSync.enabled = true;
+
+                // Sambung semula bilik jika pernah disambungkan dalam sesi ini
+                const savedRoom = window.safeGetStorage ? window.safeGetStorage("saidina_room_code") : null;
+                const savedLaptop = window.safeGetStorage ? window.safeGetStorage("saidina_laptop_mode") : null;
+                if (savedRoom) {
+                    window.connectToRoom(savedRoom, savedLaptop === "true");
+                }
+            } catch (err) {
+                console.warn("Mod luar talian aktif (Cloud sync tidak tersedia):", err);
+            }
+        }
+
+        window.pushGameStateToCloud = async function(stateObj) {
+            if (!window.cloudSync.enabled || !window.cloudSync.user || !window.cloudSync.roomCode) return;
+            try {
+                const roomRef = doc(window.cloudSync.db, 'artifacts', window.cloudSync.appId, 'public', 'data', 'saidina_rooms', window.cloudSync.roomCode);
+                await setDoc(roomRef, {
+                    payload: JSON.stringify(stateObj),
+                    updatedAt: Date.now()
+                });
+            } catch (e) {
+                console.error("Gagal menyegerak ke awan:", e);
+            }
+        };
+
+        window.connectToRoom = function(roomCode, openAsLaptop = false) {
+            if (!window.cloudSync.enabled || !window.cloudSync.user) {
+                if (window.showToast) window.showToast("Tiada Sambungan Awan", "Sila pastikan peranti mempunyai akses internet untuk Live Sync.", true);
+                return false;
+            }
+            if (window.cloudSync.unsubscribe) {
+                window.cloudSync.unsubscribe();
+            }
+
+            const cleanCode = roomCode.trim().toUpperCase();
+            window.cloudSync.roomCode = cleanCode;
+            if (window.safeSetStorage) window.safeSetStorage("saidina_room_code", cleanCode);
+
+            const roomRef = doc(window.cloudSync.db, 'artifacts', window.cloudSync.appId, 'public', 'data', 'saidina_rooms', cleanCode);
+            window.cloudSync.unsubscribe = onSnapshot(roomRef, (snap) => {
+                if (snap.exists()) {
+                    const data = snap.data();
+                    if (data && data.payload) {
+                        window.applyRemoteState(JSON.parse(data.payload));
+                    }
+                }
+            }, (error) => {
+                console.error("Ralat pendengar masa nyata:", error);
+            });
+
+            if (window.updateSyncUI) window.updateSyncUI();
+            if (openAsLaptop && window.toggleLaptopMode) {
+                window.toggleLaptopMode(true);
+            }
+            return true;
+        };
+
+        window.disconnectCloudRoom = function() {
+            if (window.cloudSync.unsubscribe) {
+                window.cloudSync.unsubscribe();
+                window.cloudSync.unsubscribe = null;
+            }
+            window.cloudSync.roomCode = null;
+            if (window.safeSetStorage) window.safeSetStorage("saidina_room_code", "");
+            if (window.updateSyncUI) window.updateSyncUI();
+        };
+
+        initCloudBackend();
+    </script>
+
+    <script>
+        // =========================================================================
+        // 1. PANGKALAN DATA HARTANAH SAIDINA (TRAVELLER'S SET SPM 78 & STANDARD)
+        // =========================================================================
+        const EDITION_DATA = {
+            // SET 1: SAIDINA TRAVELLER'S SET (SPM 78) - DATA DARI FAIL EXCEL PENGGUNA (DATA_HARTANAH.xlsx)
+            // Semua nilai dalam RM SEBENAR. Susunan baris sama seperti Excel.
+            //  siteRent = sewa tanah kosong mengikut BILANGAN tapak sekumpulan yang dimiliki (1 tapak, 2 tapak, 3 tapak, ...)
+            //  rent     = sewa 1 rumah, 2 rumah, 3 rumah, 4 rumah, hotel
+            //  ID kad (PROP_xx / TRANS_xx / UTIL_xx) SENGAJA dikekalkan supaya pelekat QR yang sudah dicetak masih sah.
+            traveller: [
+                { id: "PROP_01", name: "Kangar", group: "Kuning", color: "#eab308", price: 400, houseCost: 400, mortgage: 200, redeemFee: 40, siteRent: [20, 40], rent: [100, 300, 950, 1700, 2500] },
+                { id: "PROP_02", name: "Batu Pahat", group: "Kuning", color: "#eab308", price: 400, houseCost: 400, mortgage: 200, redeemFee: 40, siteRent: [20, 40], rent: [100, 300, 950, 1700, 2500] },
+                { id: "PROP_05", name: "Taiping", group: "Oren", color: "#f97316", price: 700, houseCost: 400, mortgage: 350, redeemFee: 70, siteRent: [50, 100, 150], rent: [230, 650, 2000, 2900, 4000] },
+                { id: "PROP_04", name: "Butterworth", group: "Oren", color: "#f97316", price: 700, houseCost: 400, mortgage: 350, redeemFee: 70, siteRent: [50, 100, 150], rent: [230, 650, 2000, 2900, 4000] },
+                { id: "PROP_03", name: "Sibu", group: "Oren", color: "#f97316", price: 700, houseCost: 400, mortgage: 350, redeemFee: 70, siteRent: [50, 100, 150], rent: [230, 650, 2000, 2900, 4000] },
+                { id: "PROP_08", name: "Shah Alam", group: "Pink", color: "#ec4899", price: 1000, houseCost: 700, mortgage: 500, redeemFee: 100, siteRent: [70, 140, 210], rent: [370, 1100, 3300, 4600, 5600] },
+                { id: "PROP_07", name: "Teluk Intan", group: "Pink", color: "#ec4899", price: 1000, houseCost: 700, mortgage: 500, redeemFee: 100, siteRent: [70, 140, 210], rent: [370, 1100, 3300, 4600, 5600] },
+                { id: "PROP_06", name: "Sandakan", group: "Pink", color: "#ec4899", price: 1000, houseCost: 700, mortgage: 500, redeemFee: 100, siteRent: [70, 140, 210], rent: [370, 1100, 3300, 4600, 5600] },
+                { id: "PROP_11", name: "Kota Kinabalu", group: "Ungu", color: "#a855f7", price: 1300, houseCost: 700, mortgage: 650, redeemFee: 130, siteRent: [100, 200, 300], rent: [500, 1400, 4000, 5400, 6800] },
+                { id: "PROP_10", name: "Kuala Terengganu", group: "Ungu", color: "#a855f7", price: 1300, houseCost: 700, mortgage: 650, redeemFee: 130, siteRent: [100, 200, 300], rent: [500, 1400, 4000, 5400, 6800] },
+                { id: "PROP_09", name: "Kelang", group: "Ungu", color: "#a855f7", price: 1300, houseCost: 700, mortgage: 650, redeemFee: 130, siteRent: [100, 200, 300], rent: [500, 1400, 4000, 5400, 6800] },
+                { id: "PROP_14", name: "Alor Setar", group: "Biru Muda", color: "#38bdf8", price: 1600, houseCost: 1000, mortgage: 800, redeemFee: 160, siteRent: [130, 260, 390], rent: [650, 1900, 5000, 6200, 7500] },
+                { id: "PROP_13", name: "Seremban", group: "Biru Muda", color: "#38bdf8", price: 1600, houseCost: 1000, mortgage: 800, redeemFee: 160, siteRent: [130, 260, 390], rent: [650, 1900, 5000, 6200, 7500] },
+                { id: "PROP_12", name: "Kuching", group: "Biru Muda", color: "#38bdf8", price: 1600, houseCost: 1000, mortgage: 800, redeemFee: 160, siteRent: [130, 260, 390], rent: [650, 1900, 5000, 6200, 7500] },
+                { id: "PROP_17", name: "Petaling Jaya", group: "Biru", color: "#2563eb", price: 1900, houseCost: 1000, mortgage: 950, redeemFee: 190, siteRent: [150, 300, 450], rent: [790, 2400, 5700, 6900, 8200] },
+                { id: "PROP_16", name: "Kota Baru", group: "Biru", color: "#2563eb", price: 1900, houseCost: 1000, mortgage: 950, redeemFee: 190, siteRent: [150, 300, 450], rent: [790, 2400, 5700, 6900, 8200] },
+                { id: "PROP_15", name: "Kuantan", group: "Biru", color: "#2563eb", price: 1900, houseCost: 1000, mortgage: 950, redeemFee: 190, siteRent: [150, 300, 450], rent: [790, 2400, 5700, 6900, 8200] },
+                { id: "PROP_18", name: "Melaka", group: "Kelabu", color: "#6b7280", price: 2200, houseCost: 1400, mortgage: 1100, redeemFee: 220, siteRent: [190, 380, 570], rent: [960, 2900, 6500, 7900, 9200] },
+                { id: "PROP_19", name: "Johor Baru", group: "Kelabu", color: "#6b7280", price: 2200, houseCost: 1400, mortgage: 1100, redeemFee: 220, siteRent: [190, 380, 570], rent: [960, 2900, 6500, 7900, 9200] },
+                { id: "PROP_20", name: "Ipoh", group: "Kelabu", color: "#6b7280", price: 2200, houseCost: 1400, mortgage: 1100, redeemFee: 220, siteRent: [190, 380, 570], rent: [960, 2900, 6500, 7900, 9200] },
+                { id: "PROP_22", name: "Kuala Lumpur", group: "Hitam", color: "#374151", price: 2600, houseCost: 1400, mortgage: 1300, redeemFee: 260, siteRent: [300, 600], rent: [1300, 3900, 8800, 10500, 12300] },
+                { id: "PROP_21", name: "Pulau Pinang", group: "Hitam", color: "#374151", price: 2600, houseCost: 1400, mortgage: 1300, redeemFee: 260, siteRent: [300, 600], rent: [1300, 3900, 8800, 10500, 12300] },
+                { id: "UTIL_01", name: "Jabatan Bekalan Air", group: "Putih (Utiliti)", color: "#f1f5f9", price: 1000, houseCost: 0, mortgage: 500, redeemFee: 100, siteRent: [180, 450], rent: [], isUtility: true },
+                { id: "UTIL_02", name: "Tenaga Nasional Berhad", group: "Putih (Utiliti)", color: "#f1f5f9", price: 1000, houseCost: 0, mortgage: 500, redeemFee: 100, siteRent: [180, 450], rent: [], isUtility: true },
+                { id: "TRANS_01", name: "Ladang Getah", group: "Hijau (Ladang)", color: "#16a34a", price: 1400, houseCost: 0, mortgage: 700, redeemFee: 140, siteRent: [180, 350, 700, 1400], rent: [], isTransport: true },
+                { id: "TRANS_02", name: "Ladang Kelapa", group: "Hijau (Ladang)", color: "#16a34a", price: 1400, houseCost: 0, mortgage: 700, redeemFee: 140, siteRent: [180, 350, 700, 1400], rent: [], isTransport: true },
+                { id: "TRANS_03", name: "Ladang Kelapa Sawit", group: "Hijau (Ladang)", color: "#16a34a", price: 1400, houseCost: 0, mortgage: 700, redeemFee: 140, siteRent: [180, 350, 700, 1400], rent: [], isTransport: true },
+                { id: "TRANS_04", name: "Ladang Nanas", group: "Hijau (Ladang)", color: "#16a34a", price: 1400, houseCost: 0, mortgage: 700, redeemFee: 140, siteRent: [180, 350, 700, 1400], rent: [], isTransport: true }
+            ],
+
+            // SET 2: EDISI BANDAR MODEN
+            modern: [
+                { id: "PROP_01", name: "Jalan Petaling", group: "Coklat", color: "#78350f", price: 60, houseCost: 50, rent: [2, 10, 30, 90, 160, 250] },
+                { id: "PROP_02", name: "Jalan Chow Kit", group: "Coklat", color: "#78350f", price: 60, houseCost: 50, rent: [4, 20, 60, 180, 320, 450] },
+                { id: "PROP_03", name: "Jalan Bangsar", group: "Biru Muda", color: "#38bdf8", price: 100, houseCost: 50, rent: [6, 30, 90, 270, 400, 550] },
+                { id: "PROP_04", name: "Jalan Brickfields", group: "Biru Muda", color: "#38bdf8", price: 100, houseCost: 50, rent: [6, 30, 90, 270, 400, 550] },
+                { id: "PROP_05", name: "Jalan Ipoh", group: "Biru Muda", color: "#38bdf8", price: 120, houseCost: 50, rent: [8, 40, 100, 300, 450, 600] },
+                { id: "PROP_06", name: "Kota Bharu", group: "Merah Jambu", color: "#ec4899", price: 140, houseCost: 100, rent: [10, 50, 150, 450, 625, 750] },
+                { id: "PROP_07", name: "Kuala Terengganu", group: "Merah Jambu", color: "#ec4899", price: 140, houseCost: 100, rent: [10, 50, 150, 450, 625, 750] },
+                { id: "PROP_08", name: "Kuantan", group: "Merah Jambu", color: "#ec4899", price: 160, houseCost: 100, rent: [12, 60, 180, 500, 700, 900] },
+                { id: "PROP_09", name: "Seremban", group: "Jingga", color: "#f97316", price: 180, houseCost: 100, rent: [14, 70, 200, 550, 750, 950] },
+                { id: "PROP_10", name: "Bandaraya Melaka", group: "Jingga", color: "#f97316", price: 180, houseCost: 100, rent: [14, 70, 200, 550, 750, 950] },
+                { id: "PROP_11", name: "Johor Bahru", group: "Jingga", color: "#f97316", price: 200, houseCost: 100, rent: [16, 80, 220, 600, 800, 1000] },
+                { id: "PROP_12", name: "Alor Setar", group: "Merah", color: "#ef4444", price: 220, houseCost: 150, rent: [18, 90, 250, 700, 875, 1050] },
+                { id: "PROP_13", name: "Kangar", group: "Merah", color: "#ef4444", price: 220, houseCost: 150, rent: [18, 90, 250, 700, 875, 1050] },
+                { id: "PROP_14", name: "Georgetown", group: "Merah", color: "#ef4444", price: 240, houseCost: 150, rent: [20, 100, 300, 750, 925, 1100] },
+                { id: "PROP_15", name: "Ipoh", group: "Kuning", color: "#eab308", price: 260, houseCost: 150, rent: [22, 110, 330, 800, 975, 1150] },
+                { id: "PROP_16", name: "Taiping", group: "Kuning", color: "#eab308", price: 260, houseCost: 150, rent: [22, 110, 330, 800, 975, 1150] },
+                { id: "PROP_17", name: "Teluk Intan", group: "Kuning", color: "#eab308", price: 280, houseCost: 150, rent: [24, 120, 360, 850, 1025, 1200] },
+                { id: "PROP_18", name: "Kuching", group: "Hijau", color: "#22c55e", price: 300, houseCost: 200, rent: [26, 130, 390, 900, 1100, 1275] },
+                { id: "PROP_19", name: "Sibu", group: "Hijau", color: "#22c55e", price: 300, houseCost: 200, rent: [26, 130, 390, 900, 1100, 1275] },
+                { id: "PROP_20", name: "Kota Kinabalu", group: "Hijau", color: "#22c55e", price: 320, houseCost: 200, rent: [28, 150, 450, 1000, 1200, 1400] },
+                { id: "PROP_21", name: "Jalan Ampang", group: "Biru Tua", color: "#2563eb", price: 350, houseCost: 200, rent: [35, 175, 500, 1100, 1300, 1500] },
+                { id: "PROP_22", name: "Jalan Tuanku Abdul Rahman", group: "Biru Tua", color: "#2563eb", price: 400, houseCost: 200, rent: [50, 200, 600, 1400, 1700, 2000] },
+                { id: "TRANS_01", name: "Stesen Keretapi Tanah Melayu", group: "Pengangkutan", color: "#64748b", price: 200, houseCost: 0, isTransport: true, rent: [25, 50, 100, 200] },
+                { id: "TRANS_02", name: "Lapangan Terbang Subang/KLIA", group: "Pengangkutan", color: "#64748b", price: 200, houseCost: 0, isTransport: true, rent: [25, 50, 100, 200] },
+                { id: "TRANS_03", name: "Pelabuhan Klang", group: "Pengangkutan", color: "#64748b", price: 200, houseCost: 0, isTransport: true, rent: [25, 50, 100, 200] },
+                { id: "TRANS_04", name: "Terminal Bas Puduraya", group: "Pengangkutan", color: "#64748b", price: 200, houseCost: 0, isTransport: true, rent: [25, 50, 100, 200] },
+                { id: "UTIL_01", name: "Syarikat Bekalan Air", group: "Utiliti", color: "#94a3b8", price: 150, houseCost: 0, isUtility: true, rent: [0] },
+                { id: "UTIL_02", name: "Tenaga Nasional (Elektrik)", group: "Utiliti", color: "#94a3b8", price: 150, houseCost: 0, isUtility: true, rent: [0] }
+            ]
+        };
+
+        // Tukar data kepada model seragam (semua wang dalam RM sebenar).
+        // Edisi 'traveller' sudah dalam RM sebenar; edisi 'modern' ditulis dalam unit asas dan didarab dengan skala.
+        function buildProperties(edition, scale) {
+            const raw = EDITION_DATA[edition] || EDITION_DATA.traveller;
+            const mult = edition === 'traveller' ? 1 : (scale || 10);
+            const groupSize = {};
+            raw.forEach(p => { if (!p.isTransport && !p.isUtility) groupSize[p.group] = (groupSize[p.group] || 0) + 1; });
+            const mul = v => Math.round(v * mult);
+
+            return raw.map(src => {
+                let p = { ...src };
+                if (!p.siteRent) { // format lama (edisi moden)
+                    if (p.isTransport) { p.siteRent = [...p.rent]; p.rent = []; }
+                    else if (p.isUtility) { p.siteRent = []; p.rent = []; p.diceUtility = true; }
+                    else {
+                        const n = groupSize[p.group];
+                        const mono = p.monopolyRent !== undefined ? p.monopolyRent : p.rent[0] * 2;
+                        p.siteRent = Array(n).fill(p.rent[0]);
+                        p.siteRent[n - 1] = mono;
+                        p.rent = p.rent.slice(1);
+                    }
+                    p.mortgage = p.price / 2;
+                    p.redeemFee = p.mortgage * 0.2;
+                    delete p.monopolyRent;
+                }
+                return {
+                    ...p,
+                    price: mul(p.price),
+                    houseCost: mul(p.houseCost || 0),
+                    mortgage: mul(p.mortgage),
+                    redeemFee: mul(p.redeemFee),
+                    siteRent: p.siteRent.map(mul),
+                    rent: p.rent.map(mul),
+                    ownerId: null,   // null = Bank
+                    houses: 0,       // 0 = Tanah kosong, 1-4 = Rumah, 5 = Hotel
+                    mortgaged: false
+                };
+            });
+        }
+
+        // Warna teks yang jelas di atas warna latar kumpulan (cth: Kuning / Putih perlukan teks gelap)
+        function textOn(hex) {
+            const h = (hex || '#000000').replace('#', '');
+            const r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16);
+            return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#0f172a' : '#ffffff';
+        }
+
+        const PLAYER_COLORS = [
+            { bg: "bg-rose-500", text: "text-rose-400", border: "border-rose-500" },
+            { bg: "bg-blue-500", text: "text-blue-400", border: "border-blue-500" },
+            { bg: "bg-emerald-500", text: "text-emerald-400", border: "border-emerald-500" },
+            { bg: "bg-amber-500", text: "text-amber-400", border: "border-amber-500" },
+            { bg: "bg-purple-500", text: "text-purple-400", border: "border-purple-500" },
+            { bg: "bg-cyan-500", text: "text-cyan-400", border: "border-cyan-500" }
+        ];
+
+        // =========================================================================
+        // 2. PENGURUSAN STATE (DISIMPAN DALAM LOCALSTORAGE)
+        // =========================================================================
+        const DATA_VERSION = 3; // v3: semua wang disimpan dalam RM sebenar + data hartanah dari Excel
+        let gameState = {
+            version: DATA_VERSION,
+            edition: 'traveller',
+            scale: 10, // Hanya untuk Edisi Bandar Moden (darab harga asas)
+            startMoney: 10000, // Wang permulaan RM10,000
+            salaryAmount: 1400, // Gaji lulus petak MULA RM1,400
+            buildRule: 'all', // 'all' = perlu miliki semua tapak; 'free' = bebas bina
+            players: [],
+            properties: [],
+            logs: []
+        };
+
+        let html5QrcodeScanner = null;
+        let isScanning = false;
+        let scanCallback = null; // Jika ada proses yang menunggu imbasan kad pemain seterusnya
+        let isLaptopMode = false;
+        let isApplyingRemote = false;
+        let lastCamCode = '';
+        let lastCamTime = 0;
+
+        // Bunyi Beep POS menggunakan Tone.js
+        function playBeep(type = "success") {
+            try {
+                if (typeof Tone !== 'undefined') {
+                    const synth = new Tone.Synth().toDestination();
+                    setTimeout(() => { try { synth.dispose(); } catch (e) {} }, 800);
+                    if (type === "success") {
+                        synth.triggerAttackRelease("C6", "0.1");
+                    } else if (type === "scan") {
+                        synth.triggerAttackRelease("G5", "0.08");
+                    } else {
+                        synth.triggerAttackRelease("A3", "0.2");
+                    }
+                }
+            } catch (e) { /* Abaikan jika audio belum diaktifkan */ }
+        }
+
+        // Fungsi Storan Selamat (Mengelak ralat sandbox/iFrame pada Google Sites)
+        function safeGetStorage(key) {
+            try {
+                return window.localStorage.getItem(key);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function safeSetStorage(key, val) {
+            try {
+                window.localStorage.setItem(key, val);
+            } catch (e) {
+                // Google Sites menyekat localStorage; guna memori sesi semasa tanpa ralat
+            }
+        }
+
+        // Semak & naik taraf keadaan permainan tersimpan (termasuk daripada versi lama / bilik awan)
+        function normalizeLoadedState(st) {
+            if (!st || !Array.isArray(st.players) || !Array.isArray(st.properties) || !Array.isArray(st.logs || [])) return null;
+            if (!st.logs) st.logs = [];
+            if (st.buildRule !== 'free') st.buildRule = 'all';
+            if (st.version === DATA_VERSION) return st;
+
+            // Versi lama: baki disimpan dalam unit asas (x skala) dan data hartanah tidak ikut Excel.
+            const scale = st.scale || 10;
+            const edition = st.edition || 'traveller';
+            const fresh = buildProperties(edition, scale);
+            fresh.forEach(np => {
+                const old = st.properties.find(o => o.id === np.id);
+                if (old) {
+                    np.ownerId = old.ownerId || null;
+                    np.houses = old.houses || 0;
+                    np.mortgaged = !!old.mortgaged;
+                }
+            });
+            st.players.forEach(p => { p.balance = Math.round(p.balance * scale); });
+            st.properties = fresh;
+            st.version = DATA_VERSION;
+            return st;
+        }
+
+        // Pelayar memerlukan satu sentuhan pengguna sebelum audio boleh dimainkan
+        document.addEventListener('click', () => { try { if (typeof Tone !== 'undefined') Tone.start(); } catch (e) {} }, { once: true });
+
+        // Tema paparan (disimpan pada peranti ini sahaja; tidak disegerakkan antara telefon & laptop)
+        function setTheme(name) {
+            if (name !== 'macaron' && name !== 'rock') name = 'asal';
+            if (name === 'asal') document.documentElement.removeAttribute('data-theme');
+            else document.documentElement.setAttribute('data-theme', name);
+            safeSetStorage('saidina_theme', name);
+            const sel = document.getElementById('theme-select');
+            if (sel) sel.value = name;
+        }
+
+        function initApp() {
+            setTheme(safeGetStorage('saidina_theme') || 'asal');
+            const saved = safeGetStorage("saidina_ebanking_v2_3");
+            if (saved) {
+                let loaded = null;
+                try { loaded = normalizeLoadedState(JSON.parse(saved)); } catch (e) { loaded = null; }
+                if (loaded) {
+                    gameState = loaded;
+                    saveGame();
+                } else {
+                    createDefaultGame('traveller', 10, 10000, 1400, ["Asye", "Aiem", "Awaz", "Aina"]);
+                }
+            } else {
+                createDefaultGame('traveller', 10, 10000, 1400, ["Asye", "Aiem", "Awaz", "Aina"]);
+            }
+            renderAll();
+            renderSetupInputs();
+        }
+
+        function saveGame() {
+            safeSetStorage("saidina_ebanking_v2_3", JSON.stringify(gameState));
+            renderAll();
+            if (!isApplyingRemote && window.pushGameStateToCloud) {
+                window.pushGameStateToCloud(gameState);
+            }
+        }
+
+        window.applyRemoteState = function(remoteState) {
+            remoteState = normalizeLoadedState(remoteState);
+            if (!remoteState) return;
+            const prevLastMsg = gameState.logs && gameState.logs.length > 0 ? gameState.logs[gameState.logs.length - 1].msg : "";
+
+            isApplyingRemote = true;
+            gameState = remoteState;
+            safeSetStorage("saidina_ebanking_v2_3", JSON.stringify(gameState));
+            renderAll();
+            isApplyingRemote = false;
+
+            const newLastLog = gameState.logs && gameState.logs.length > 0 ? gameState.logs[gameState.logs.length - 1] : null;
+            if (newLastLog && newLastLog.msg !== prevLastMsg && isLaptopMode) {
+                playBeep("success");
+            }
+        };
+
+        // =========================================================================
+        // PENGURUSAN LIVE SYNC & MOD PAPARAN LAPTOP
+        // =========================================================================
+        function openSyncModal() {
+            updateSyncUI();
+            document.getElementById('sync-modal').classList.remove('hidden');
+        }
+
+        function closeSyncModal() {
+            document.getElementById('sync-modal').classList.add('hidden');
+        }
+
+        function hostLiveRoom() {
+            const randNum = Math.floor(100 + Math.random() * 900);
+            const code = `SDN-${randNum}`;
+            if (window.connectToRoom && window.connectToRoom(code, false)) {
+                window.pushGameStateToCloud(gameState);
+                updateSyncUI();
+                showToast("Bilik Live Dicipta!", `Masukkan kod ${code} pada laptop untuk paparan pemain.`);
+            }
+        }
+
+        function joinLiveRoom(asLaptop = true) {
+            const input = document.getElementById('join-room-input').value.trim().toUpperCase();
+            if (!input) {
+                showToast("Masukkan Kod", "Sila taip kod bilik dari telefon Banker.", true);
+                return;
+            }
+            if (window.connectToRoom && window.connectToRoom(input, asLaptop)) {
+                closeSyncModal();
+                showToast("Berjaya Disambung!", `Disegerakkan secara langsung dengan bilik ${input}.`);
+            }
+        }
+
+        function disconnectLiveRoom() {
+            if (window.disconnectCloudRoom) window.disconnectCloudRoom();
+            toggleLaptopMode(false);
+            closeSyncModal();
+            showToast("Sambungan Diputuskan", "Kembali ke mod luar talian setempat.");
+        }
+
+        function updateSyncUI() {
+            const code = window.cloudSync ? window.cloudSync.roomCode : null;
+            const badge = document.getElementById('cloud-status-badge');
+            const hostBox = document.getElementById('host-room-box');
+            const activeControls = document.getElementById('active-sync-controls');
+            const laptopRoomEl = document.getElementById('laptop-room-code');
+
+            if (code) {
+                badge.innerText = `LIVE: ${code}`;
+                badge.className = "text-[10px] bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 px-2 py-0.5 rounded-full font-mono font-bold";
+                hostBox.innerHTML = `
+                    <div class="bg-emerald-950/80 border border-emerald-500/50 rounded-xl p-3 text-center">
+                        <div class="text-[10px] uppercase text-emerald-400 font-bold">Kod Bilik Aktif Anda:</div>
+                        <div class="text-2xl font-mono font-extrabold text-white tracking-widest mt-0.5">${code}</div>
+                    </div>
+                `;
+                activeControls.classList.remove('hidden');
+                if (laptopRoomEl) laptopRoomEl.innerText = code;
+            } else {
+                badge.innerText = "Lokal";
+                badge.className = "text-[10px] bg-slate-700 text-slate-300 px-2 py-0.5 rounded-full font-semibold";
+                hostBox.innerHTML = `
+                    <button onclick="hostLiveRoom()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs sm:text-sm transition">
+                        🚀 Cipta Kod Bilik Baru (Host)
+                    </button>
+                `;
+                activeControls.classList.add('hidden');
+                if (laptopRoomEl) laptopRoomEl.innerText = "TIADA SAMBUNGAN";
+            }
+        }
+
+        function toggleLaptopMode(enable) {
+            isLaptopMode = enable;
+            safeSetStorage("saidina_laptop_mode", enable ? "true" : "false");
+
+            const nav = document.getElementById('main-nav');
+            const mainContainer = document.getElementById('main-container');
+            const laptopView = document.getElementById('view-laptop');
+
+            if (enable) {
+                if (isScanning) toggleScanner(); // Matikan kamera jika terbuka
+                ['terminal', 'properties', 'cards', 'setup'].forEach(t => {
+                    document.getElementById(`view-${t}`).classList.add('hidden');
+                });
+                nav.classList.add('hidden');
+                mainContainer.classList.replace('max-w-4xl', 'max-w-6xl');
+                laptopView.classList.remove('hidden');
+                renderLaptopDashboard();
+            } else {
+                laptopView.classList.add('hidden');
+                nav.classList.remove('hidden');
+                mainContainer.classList.replace('max-w-6xl', 'max-w-4xl');
+                switchTab('terminal');
+            }
+        }
+
+        function renderLaptopDashboard() {
+            const edLabel = gameState.edition === 'traveller' ? "Traveller's Set (SPM 78)" : "Edisi Bandar Moden";
+            const startFmt = "RM" + (gameState.startMoney || 10000).toLocaleString("en-MY");
+            const salFmt = "RM" + (gameState.salaryAmount || 1400).toLocaleString("en-MY");
+            document.getElementById('laptop-edition-info').innerText = `${edLabel} • Modal Permulaan: ${startFmt} • Gaji Lulus MULA: ${salFmt}`;
+
+            const latestLog = gameState.logs && gameState.logs.length > 0 ? gameState.logs[gameState.logs.length - 1] : null;
+            if (latestLog) {
+                document.getElementById('laptop-latest-msg').innerHTML = `${latestLog.msg} <span class="text-xs font-mono text-slate-400 ml-2">(${latestLog.time})</span>`;
+            }
+
+            const grid = document.getElementById('laptop-players-grid');
+            grid.innerHTML = gameState.players.map(p => {
+                const style = PLAYER_COLORS[p.colorIdx % PLAYER_COLORS.length];
+                const ownedProps = gameState.properties.filter(prop => prop.ownerId === p.id);
+                const totalAssetValue = ownedProps.reduce((sum, prop) => sum + prop.price + (prop.houses * prop.houseCost), 0);
+
+                const propsBadges = ownedProps.length > 0
+                    ? ownedProps.map(prop => {
+                        const bldg = prop.mortgaged ? " (Gadai)" : prop.houses === 5 ? " 🏨" : prop.houses > 0 ? ` 🏠x${prop.houses}` : "";
+                        return `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-200">
+                            <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${prop.color}"></span>
+                            <span class="truncate max-w-[140px]">${prop.name}${bldg}</span>
+                        </span>`;
+                    }).join('')
+                    : `<span class="text-xs text-slate-500 italic">Belum memiliki hartanah</span>`;
+
+                return `
+                    <div class="bg-slate-800/95 border-t-4 ${style.border} rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between space-y-3">
+                        <div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-extrabold uppercase tracking-wider ${style.text}">${p.id.replace('PLAYER_0', 'PEMAIN #')}</span>
+                                <span class="text-xs bg-slate-900 text-slate-300 px-2.5 py-0.5 rounded-full font-semibold">${ownedProps.length} Hartanah</span>
+                            </div>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-1 truncate">${p.name}</h3>
+                            <div class="text-2xl sm:text-4xl font-black text-emerald-400 mt-1 tracking-tight">${formatMoney(p.balance)}</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">Nilai Aset Tanah: <strong class="text-slate-200">${formatMoney(totalAssetValue)}</strong></div>
+                        </div>
+                        <div class="pt-2.5 border-t border-slate-700/80">
+                            <div class="text-[10px] font-bold uppercase text-slate-400 mb-1.5">Senarai Geran Dimiliki:</div>
+                            <div class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
+                                ${propsBadges}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const logContainer = document.getElementById('laptop-transaction-log');
+            logContainer.innerHTML = gameState.logs.slice().reverse().map(log => `
+                <div class="bg-slate-900/90 border border-slate-700/60 rounded-xl px-3.5 py-2.5 flex justify-between items-center gap-2 text-xs sm:text-sm">
+                    <span class="text-slate-200">${log.msg}</span>
+                    <span class="text-slate-500 shrink-0 font-mono text-xs">${log.time}</span>
+                </div>
+            `).join('');
+        }
+
+        function createDefaultGame(edition, scale, startMoney, salaryAmount, playerNames, buildRule = 'all') {
+            gameState.version = DATA_VERSION;
+            gameState.edition = edition;
+            gameState.buildRule = buildRule === 'free' ? 'free' : 'all';
+            gameState.scale = scale;
+            gameState.startMoney = startMoney;
+            gameState.salaryAmount = salaryAmount;
+            gameState.players = playerNames.map((name, idx) => ({
+                id: `PLAYER_0${idx + 1}`,
+                name: name,
+                balance: startMoney,
+                colorIdx: idx
+            }));
+            gameState.properties = buildProperties(edition, scale);
+            const edName = edition === 'traveller' ? "Traveller's Set (SPM 78)" : "Edisi Bandar Moden";
+            gameState.logs = [{
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                msg: `Permainan baru (${edName}) dimulakan dengan ${playerNames.length} pemain (Modal: RM${startMoney.toLocaleString("en-MY")}, Gaji: RM${salaryAmount.toLocaleString("en-MY")}, Bina rumah: ${gameState.buildRule === 'free' ? 'bebas' : 'perlu semua tapak'}).`
+            }];
+            saveGame();
+        }
+
+        // Format mata wang (semua nilai disimpan dalam RM sebenar)
+        function formatMoney(amount) {
+            const val = Math.round(amount);
+            return "RM" + val.toLocaleString("en-MY");
+        }
+
+        // =========================================================================
+        // 3. NAVIGASI TAB & NOTIFIKASI
+        // =========================================================================
+        function switchTab(tabName) {
+            ['terminal', 'properties', 'cards', 'setup'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                btn.classList.remove('bg-emerald-600', 'text-white');
+                btn.classList.add('text-slate-400');
+            });
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.add('bg-emerald-600', 'text-white');
+            activeBtn.classList.remove('text-slate-400');
+
+            if (tabName === 'cards') generatePrintableQRCodes();
+        }
+
+        function showToast(title, msg, isError = false) {
+            const box = document.getElementById('toast-box');
+            const icon = document.getElementById('toast-icon');
+            document.getElementById('toast-title').innerText = title;
+            document.getElementById('toast-msg').innerText = msg;
+
+            box.className = `fixed bottom-5 right-5 left-5 sm:left-auto sm:w-96 z-50 p-4 rounded-2xl shadow-2xl border flex items-center justify-between transition-all duration-300 ${
+                isError ? 'bg-rose-950 border-rose-500 text-rose-100' : 'bg-emerald-950 border-emerald-500 text-emerald-100'
+            }`;
+            icon.innerText = isError ? '⚠️' : '✅';
+            box.classList.remove('hidden');
+            playBeep(isError ? 'error' : 'success');
+
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => hideToast(), 4500);
+        }
+
+        function hideToast() {
+            document.getElementById('toast-box').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 4. PAPARAN UI (PEMAIN, HARTANAH, LOG)
+        // =========================================================================
+        function renderAll() {
+            renderPlayersGrid();
+            renderPropertiesList();
+            renderLogs();
+            populateSimulationDropdown();
+            if (isLaptopMode) renderLaptopDashboard();
+            const edLabel = gameState.edition === 'traveller' ? "Traveller's Set" : "Bandar Moden";
+            const startFmt = "RM" + (gameState.startMoney || 10000).toLocaleString("en-MY");
+            const salFmt = "RM" + (gameState.salaryAmount || 1400).toLocaleString("en-MY");
+            document.getElementById('currency-badge').innerText = `${edLabel} • Modal ${startFmt} • Gaji ${salFmt} • Rumah: ${gameState.buildRule === 'free' ? 'bebas' : 'perlu semua tapak'}`;
+            const propLabel = document.getElementById('edition-label-prop');
+            if (propLabel) propLabel.innerText = edLabel;
+        }
+
+        function renderPlayersGrid() {
+            const grid = document.getElementById('players-grid');
+            grid.innerHTML = gameState.players.map(p => {
+                const style = PLAYER_COLORS[p.colorIdx % PLAYER_COLORS.length];
+                const ownedCount = gameState.properties.filter(prop => prop.ownerId === p.id).length;
+                return `
+                    <div onclick="handleScannedCode('${p.id}')" class="cursor-pointer active:scale-[0.98] bg-slate-800 hover:bg-slate-750 border-l-4 ${style.border} rounded-xl p-2.5 sm:p-3.5 shadow transition relative overflow-hidden">
+                        <div class="flex justify-between items-center gap-1">
+                            <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider ${style.text}">${p.id.replace('PLAYER_0', 'KAD #')}</span>
+                            <span class="text-[10px] bg-slate-900 text-slate-400 px-1.5 py-0.5 rounded-full shrink-0">${ownedCount} Tanah</span>
+                        </div>
+                        <div class="font-bold text-white text-sm sm:text-base truncate mt-0.5">${p.name}</div>
+                        <div class="text-base sm:text-2xl font-extrabold text-emerald-400 mt-0.5 tracking-tight">${formatMoney(p.balance)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderPropertiesList() {
+            const list = document.getElementById('properties-list');
+            const search = (document.getElementById('prop-search')?.value || '').toLowerCase();
+
+            const filtered = gameState.properties.filter(p => 
+                p.name.toLowerCase().includes(search) || p.group.toLowerCase().includes(search) || p.id.toLowerCase().includes(search)
+            );
+
+            list.innerHTML = filtered.map(p => {
+                const owner = gameState.players.find(pl => pl.id === p.ownerId);
+                let statusBadge = `<span class="text-xs bg-slate-700 text-slate-300 px-2 py-0.5 rounded">Milik Bank</span>`;
+                if (owner) {
+                    const style = PLAYER_COLORS[owner.colorIdx % PLAYER_COLORS.length];
+                    statusBadge = `<span class="text-xs ${style.bg} text-slate-950 font-bold px-2 py-0.5 rounded">Milik: ${owner.name}</span>`;
+                }
+
+                let buildingInfo = "";
+                if (!p.isTransport && !p.isUtility && owner) {
+                    buildingInfo = p.houses === 5 ? "🏨 1 Hotel" : `🏠 ${p.houses} Rumah`;
+                }
+
+                const currentRent = calculateRent(p);
+
+                return `
+                    <div class="bg-slate-900 hover:bg-slate-850 border border-slate-700 rounded-xl p-3.5 flex flex-col justify-between gap-2 transition">
+                        <div onclick="switchTab('terminal'); handleScannedCode('${p.id}')" class="cursor-pointer">
+                            <div class="flex justify-between items-center gap-2">
+                                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded" style="background-color: ${p.color}; color: ${textOn(p.color)}">${p.group}</span>
+                                <div class="flex items-center gap-1.5">
+                                    ${statusBadge}
+                                    <button onclick="event.stopPropagation(); openEditPropertyModal('${p.id}')" title="Ubah harga/sewa kad ini" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-1.5 py-0.5 rounded text-xs border border-slate-600">✏️</button>
+                                </div>
+                            </div>
+                            <h4 class="font-bold text-white text-base mt-1.5">${p.name}</h4>
+                        </div>
+                        <div onclick="switchTab('terminal'); handleScannedCode('${p.id}')" class="cursor-pointer flex justify-between items-end border-t border-slate-800 pt-2 text-xs text-slate-400">
+                            <div>Harga Beli: <strong class="text-slate-200">${formatMoney(p.price)}</strong></div>
+                            <div>
+                                ${buildingInfo ? `<span class="mr-2 text-amber-400 font-semibold">${buildingInfo}</span>` : ''}
+                                ${owner && !p.diceUtility ? `Sewa: <strong class="text-emerald-400">${formatMoney(currentRent)}</strong>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Modal untuk sunting harga/sewa jika cetakan kad fizikal pengguna sedikit berbeza
+        function numInput(id, label, value, extraCls = '') {
+            return `<div class="${extraCls}">
+                <label class="block text-[10px] text-slate-400">${label}</label>
+                <input type="number" id="${id}" value="${value}" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-white">
+            </div>`;
+        }
+
+        function openEditPropertyModal(propId) {
+            const prop = gameState.properties.find(p => p.id === propId);
+            if (!prop) return;
+            const modal = document.getElementById('manual-modal');
+            const title = document.getElementById('modal-title');
+            const content = document.getElementById('modal-content');
+            modal.classList.remove('hidden');
+
+            const normal = !prop.isTransport && !prop.isUtility;
+            const unit = prop.isTransport ? 'Ladang' : prop.isUtility ? 'Utiliti' : 'Tapak';
+
+            title.innerText = `✏️ Tetapkan Nilai Kad: ${prop.name}`;
+            content.innerHTML = `
+                <p class="text-xs text-slate-400">Masukkan nilai <strong>RM sebenar</strong> seperti yang tercatat pada papan & kad surat tanah anda:</p>
+                <div class="grid grid-cols-2 gap-2.5">
+                    ${numInput('edit-prop-price', 'Harga Tapak (RM)', prop.price)}
+                    ${normal ? numInput('edit-prop-house', 'Harga Rumah/Hotel (RM)', prop.houseCost) : ''}
+                    ${numInput('edit-prop-mortgage', 'Nilai Gadaian (RM)', prop.mortgage)}
+                    ${numInput('edit-prop-fee', 'Faedah Tebus Gadaian (RM)', prop.redeemFee)}
+                </div>
+                ${prop.siteRent.length ? `
+                <div class="border-t border-slate-700 pt-2.5 space-y-2">
+                    <label class="block text-[11px] font-bold text-emerald-400 uppercase">Sewa Mengikut Bilangan ${unit} Dimiliki (RM)</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        ${prop.siteRent.map((v, i) => numInput(`edit-site-${i}`, `Sewa ${i + 1} ${unit}`, v)).join('')}
+                    </div>
+                </div>` : ''}
+                ${normal ? `
+                <div class="border-t border-slate-700 pt-2.5 space-y-2">
+                    <label class="block text-[11px] font-bold text-emerald-400 uppercase">Sewa Dengan Bangunan (RM)</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        ${[0, 1, 2, 3].map(i => numInput(`edit-rent-${i}`, `Sewa ${i + 1} Rumah`, prop.rent[i] || 0)).join('')}
+                        ${numInput('edit-rent-4', 'Sewa HOTEL', prop.rent[4] || 0, 'col-span-2')}
+                    </div>
+                </div>` : ''}
+                <button onclick="saveEditedProperty('${prop.id}')" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm">
+                    Simpan Tetapan Kad
+                </button>
+            `;
+        }
+
+        function saveEditedProperty(propId) {
+            const prop = gameState.properties.find(p => p.id === propId);
+            if (!prop) return;
+            const read = (id) => {
+                const el = document.getElementById(id);
+                if (!el) return null;
+                const v = parseFloat(el.value);
+                return (!isNaN(v) && v >= 0) ? Math.round(v) : null;
+            };
+            const price = read('edit-prop-price');   if (price) prop.price = price;
+            const house = read('edit-prop-house');   if (house !== null) prop.houseCost = house;
+            const mort  = read('edit-prop-mortgage'); if (mort !== null) prop.mortgage = mort;
+            const fee   = read('edit-prop-fee');     if (fee !== null) prop.redeemFee = fee;
+            prop.siteRent = prop.siteRent.map((old, i) => { const v = read(`edit-site-${i}`); return v !== null ? v : old; });
+            if (!prop.isTransport && !prop.isUtility) {
+                prop.rent = prop.rent.map((old, i) => { const v = read(`edit-rent-${i}`); return v !== null ? v : old; });
+            }
+            saveGame();
+            closeManualModal();
+            showToast("Dikemaskini", `Semua nilai ${prop.name} telah disimpan mengikut kad anda.`);
+        }
+
+        function renderLogs() {
+            const container = document.getElementById('transaction-log');
+            if (gameState.logs.length === 0) return;
+            container.innerHTML = gameState.logs.slice().reverse().map(log => `
+                <div class="bg-slate-900/80 border border-slate-700/50 rounded-lg px-3 py-2 flex justify-between items-start gap-2 text-xs">
+                    <span class="text-slate-200">${log.msg}</span>
+                    <span class="text-slate-500 shrink-0 font-mono">${log.time}</span>
+                </div>
+            `).join('');
+        }
+
+        function addLog(msg) {
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            gameState.logs.push({ time, msg });
+            if (gameState.logs.length > 50) gameState.logs.shift();
+            saveGame();
+        }
+
+        function populateSimulationDropdown() {
+            const optPlayers = document.getElementById('sim-opt-players');
+            const optProps = document.getElementById('sim-opt-props');
+
+            optPlayers.innerHTML = gameState.players.map(p => 
+                `<option value="${p.id}">👤 ${p.name} (${p.id})</option>`
+            ).join('');
+
+            optProps.innerHTML = gameState.properties.map(p => 
+                `<option value="${p.id}">🏠 ${p.name} (${p.group})</option>`
+            ).join('');
+        }
+
+        function simulateScan() {
+            const code = document.getElementById('sim-code-select').value;
+            if (!code) {
+                showToast("Pilih Kad", "Sila pilih kad dari senarai simulasi dahulu.", true);
+                return;
+            }
+            handleScannedCode(code);
+        }
+
+        // =========================================================================
+        // 5. PENGIMBAS KAMERA QR (HTML5-QRCODE)
+        // =========================================================================
+        function toggleScanner() {
+            const container = document.getElementById('scanner-container');
+            const btn = document.getElementById('btn-toggle-cam');
+
+            if (isScanning) {
+                if (html5QrcodeScanner) {
+                    html5QrcodeScanner.stop().then(() => {
+                        html5QrcodeScanner.clear();
+                    }).catch(err => console.error(err));
+                }
+                isScanning = false;
+                container.classList.add('hidden');
+                container.classList.remove('flex');
+                btn.innerHTML = `<span>Mula Imbas Kamera</span>`;
+                btn.classList.replace('bg-rose-500', 'bg-emerald-500');
+            } else {
+                container.classList.remove('hidden');
+                container.classList.add('flex');
+                btn.innerHTML = `<span>Tutup Kamera</span>`;
+                btn.classList.replace('bg-emerald-500', 'bg-rose-500');
+                isScanning = true;
+
+                html5QrcodeScanner = new Html5Qrcode("qr-reader");
+                html5QrcodeScanner.start(
+                    { facingMode: "environment" },
+                    { fps: 10, qrbox: { width: 220, height: 220 } },
+                    (decodedText) => {
+                        // Kamera membaca QR berkali-kali sesaat: abaikan kod yang sama selagi ia masih dihalakan (3s)
+                        const code = decodedText.trim();
+                        const now = Date.now();
+                        const sameCode = code === lastCamCode;
+                        const wait = sameCode ? 3000 : 1000;
+                        const tooSoon = now - lastCamTime < wait;
+                        if (sameCode) lastCamTime = now; // kekal diam selagi kad masih di depan kamera
+                        if (tooSoon) return;
+                        lastCamCode = code;
+                        lastCamTime = now;
+                        handleScannedCode(code);
+                    },
+                    (errorMessage) => { /* Abaikan ralat frame kosong */ }
+                ).catch(err => {
+                    showToast("Ralat Kamera", "Tidak dapat mengakses kamera. Sila guna Simulasi Pantas di bawah.", true);
+                    toggleScanner();
+                });
+            }
+        }
+
+        // =========================================================================
+        // 6. LOGIK PINTAR APABILA KAD DIIMBAS (HARTANAH ATAU PEMAIN)
+        // =========================================================================
+        function handleScannedCode(code) {
+            playBeep("scan");
+
+            // Jika sistem sedang menunggu imbasan kad pemain untuk melengkapkan transaksi tertentu
+            if (scanCallback && code.startsWith("PLAYER_")) {
+                const cb = scanCallback;
+                scanCallback = null;
+                document.getElementById('scanner-instruction').innerText = "Halakan kamera ke Kad Hartanah atau Kad Pemain...";
+                cb(code);
+                return;
+            }
+
+            // Kes 1: Kad Hartanah Diimbas
+            const prop = gameState.properties.find(p => p.id === code);
+            if (prop) {
+                openPropertyAction(prop);
+                return;
+            }
+
+            // Kes 2: Kad Pemain Diimbas
+            const player = gameState.players.find(p => p.id === code);
+            if (player) {
+                openPlayerQuickAction(player);
+                return;
+            }
+
+            showToast("Kod Tidak Dikenali", `Kod QR "${code}" bukan kad Saidina yang sah.`, true);
+        }
+
+        function closeActionPanel() {
+            document.getElementById('action-panel').classList.add('hidden');
+            scanCallback = null;
+        }
+
+        // Bilangan hartanah dalam kumpulan yang sama dimiliki oleh pemilik ini
+        function ownedInGroup(prop, ownerId) {
+            return gameState.properties.filter(p => p.group === prop.group && p.ownerId === ownerId).length;
+        }
+
+        function groupFullyOwnedBy(prop, ownerId) {
+            return gameState.properties.filter(p => p.group === prop.group).every(p => p.ownerId === ownerId);
+        }
+
+        // Kira jumlah sewa semasa: ikut bilangan tapak dimiliki (jadual Excel), atau bilangan rumah/hotel
+        function calculateRent(prop) {
+            if (!prop.ownerId || prop.mortgaged) return 0;
+            if (prop.diceUtility) return 0; // Dikira berdasarkan dadu (edisi moden sahaja)
+
+            if (prop.houses > 0 && !prop.isTransport && !prop.isUtility) {
+                return prop.rent[prop.houses - 1] || 0;
+            }
+            if (!prop.siteRent || !prop.siteRent.length) return 0;
+            const count = Math.max(1, ownedInGroup(prop, prop.ownerId));
+            return prop.siteRent[Math.min(count, prop.siteRent.length) - 1] || 0;
+        }
+
+        // Paparkan Pilihan Urusan Hartanah (Beli / Bayar Sewa / Bina Rumah / Gadai)
+        function openPropertyAction(prop) {
+            const panel = document.getElementById('action-panel');
+            const badge = document.getElementById('action-badge');
+            const title = document.getElementById('action-title');
+            const subtitle = document.getElementById('action-subtitle');
+            const body = document.getElementById('action-body');
+
+            // Kosongkan callback imbasan lama supaya imbasan kad pemain tidak melaksanakan urusan hartanah sebelumnya
+            scanCallback = null;
+            document.getElementById('scanner-instruction').innerText = "Halakan kamera ke Kad Hartanah atau Kad Pemain...";
+
+            panel.classList.remove('hidden');
+            badge.innerText = `HARTANAH • ${prop.group}`;
+            badge.style.backgroundColor = prop.color;
+            badge.style.color = textOn(prop.color);
+            title.innerText = prop.name;
+
+            const owner = gameState.players.find(p => p.id === prop.ownerId);
+
+            // SITUASI A: HARTANAH BELUM DIMILIKI (BELI DARI BANK)
+            if (!owner) {
+                subtitle.innerHTML = `Status: <span class="text-emerald-400 font-bold">Tersedia Untuk Dijual</span> • Harga: <strong>${formatMoney(prop.price)}</strong>`;
+                body.innerHTML = `
+                    <p class="text-xs text-slate-300">Pilih pembeli di bawah atau <strong>imbas Kad Bank pembeli</strong> sekarang:</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        ${gameState.players.map(p => `
+                            <button onclick="buyProperty('${prop.id}', '${p.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition flex flex-col items-center">
+                                <span>Beli: ${p.name}</span>
+                                <span class="text-[10px] opacity-80">Baki: ${formatMoney(p.balance)}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+                // Sediakan pendengar imbasan kad pemain
+                document.getElementById('scanner-instruction').innerText = `IMBAS KAD PEMAIN untuk membeli ${prop.name} (${formatMoney(prop.price)})`;
+                scanCallback = (playerId) => buyProperty(prop.id, playerId);
+            } 
+            // SITUASI B: HARTANAH SUDAH DIMILIKI (BAYAR SEWA / BINA RUMAH / JUAL)
+            else {
+                const rentAmount = calculateRent(prop);
+                const statusText = prop.mortgaged ? "DIGADAI (Tiada Sewa)" : 
+                                   prop.diceUtility ? "Utiliti (Ikut Mata Dadu)" :
+                                   `Sewa Semasa: ${formatMoney(rentAmount)}`;
+
+                subtitle.innerHTML = `Pemilik: <strong class="text-amber-400">${owner.name}</strong> • ${statusText}`;
+
+                let rentSection = "";
+                if (!prop.mortgaged) {
+                    const otherPlayers = gameState.players.filter(p => p.id !== owner.id);
+                    if (prop.diceUtility) {
+                        const utilCount = gameState.properties.filter(p => p.isUtility && p.ownerId === owner.id).length;
+                        const multiplier = utilCount === 2 ? 10 : 4;
+                        rentSection = `
+                            <div class="bg-slate-800 p-3 rounded-xl border border-slate-700 space-y-2">
+                                <label class="text-xs font-bold text-amber-300 block">Bayar Bil Utiliti (Pemilik ada ${utilCount} utiliti = ${multiplier}x Dadu)</label>
+                                <div class="flex gap-2">
+                                    <input type="number" id="dice-roll-input" min="2" max="12" placeholder="Jumlah Dadu (2-12)" class="bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm w-full text-white">
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 pt-1">
+                                    ${otherPlayers.map(p => `
+                                        <button onclick="payUtilityRent('${prop.id}', '${p.id}', ${multiplier})" class="bg-rose-600 hover:bg-rose-500 text-white font-bold py-2 px-3 rounded-lg text-xs">
+                                            ${p.name} Bayar
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        rentSection = `
+                            <div class="bg-slate-800 p-3 rounded-xl border border-slate-700 space-y-2">
+                                <div class="text-xs font-bold text-rose-300">Kutipan Sewa (${formatMoney(rentAmount)}) — Imbas kad penyewa atau klik:</div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    ${otherPlayers.map(p => `
+                                        <button onclick="payRent('${prop.id}', '${p.id}')" class="bg-rose-600 hover:bg-rose-500 text-white font-bold py-2 px-3 rounded-lg text-xs">
+                                            ${p.name} Bayar Sewa
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                        document.getElementById('scanner-instruction').innerText = `IMBAS KAD PENYEWA untuk bayar sewa ${formatMoney(rentAmount)} kepada ${owner.name}`;
+                        scanCallback = (payerId) => {
+                            if (payerId === owner.id) {
+                                showToast("Pemilik Sendiri", `${owner.name} ialah pemilik tanah ini.`, true);
+                            } else {
+                                payRent(prop.id, payerId);
+                            }
+                        };
+                    }
+                }
+
+                // Bahagian Pengurusan Pemilik (Bina Rumah / Gadai)
+                let ownerManagement = "";
+                if (!prop.isTransport && !prop.isUtility && !prop.mortgaged) {
+                    const houseLabel = prop.houses === 5 ? "Sudah Maksimum (1 Hotel)" : 
+                                       prop.houses === 4 ? `Naik Taraf Hotel (${formatMoney(prop.houseCost)})` : 
+                                       `Bina Rumah #${prop.houses + 1} (${formatMoney(prop.houseCost)})`;
+                    ownerManagement = `
+                        <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
+                            ${prop.houses < 5 ? `
+                                <button onclick="buildHouse('${prop.id}')" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-3 rounded-lg text-xs">
+                                    🏗️ ${houseLabel}
+                                </button>
+                            ` : ''}
+                            ${prop.houses > 0 ? `
+                                <button onclick="sellHouse('${prop.id}')" class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-semibold py-2 px-3 rounded-lg text-xs">
+                                    Jual 1 Rumah (+${formatMoney(Math.round(prop.houseCost / 2))})
+                                </button>
+                            ` : ''}
+                        </div>
+                    `;
+                }
+
+                const mortgageVal = prop.mortgage;
+                const unmortgageVal = prop.mortgage + prop.redeemFee; // Nilai gadaian + faedah tebus (ikut Excel)
+
+                body.innerHTML = `
+                    ${rentSection}
+                    ${ownerManagement}
+                    <div class="flex justify-between items-center pt-2 border-t border-slate-800 text-xs">
+                        ${!prop.mortgaged ? `
+                            <button onclick="toggleMortgage('${prop.id}')" class="text-amber-400 hover:underline font-semibold">
+                                Gadai Hartanah (+${formatMoney(mortgageVal)})
+                            </button>
+                        ` : `
+                            <button onclick="toggleMortgage('${prop.id}')" class="text-emerald-400 hover:underline font-semibold">
+                                Tebus Gadai (-${formatMoney(unmortgageVal)})
+                            </button>
+                        `}
+                        <button onclick="returnToBank('${prop.id}')" class="text-slate-500 hover:text-rose-400">
+                            Lepaskan ke Bank
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        // Paparan Pantas Apabila Kad Pemain Diimbas Terus
+        function openPlayerQuickAction(player) {
+            const panel = document.getElementById('action-panel');
+            const badge = document.getElementById('action-badge');
+            const title = document.getElementById('action-title');
+            const subtitle = document.getElementById('action-subtitle');
+            const body = document.getElementById('action-body');
+
+            scanCallback = null;
+            document.getElementById('scanner-instruction').innerText = "Halakan kamera ke Kad Hartanah atau Kad Pemain...";
+            panel.classList.remove('hidden');
+            badge.innerText = "KAD BANK PEMAIN";
+            badge.style.backgroundColor = "#10b981";
+            badge.style.color = "#022c22";
+            title.innerText = player.name;
+            const salFmt = "RM" + (gameState.salaryAmount || 1400).toLocaleString("en-MY");
+
+            body.innerHTML = `
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="processSalary('${player.id}')" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs">
+                        🏁 Lulus MULA (+${salFmt})
+                    </button>
+                    <button onclick="closeActionPanel(); openManualModal('transfer', '${player.id}')" class="bg-amber-600 hover:bg-amber-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs">
+                        🤝 Pindah Wang ke Pemain Lain
+                    </button>
+                    <button onclick="closeActionPanel(); openManualModal('receive', '${player.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs">
+                        🎁 Terima dari Bank
+                    </button>
+                    <button onclick="closeActionPanel(); openManualModal('pay', '${player.id}')" class="bg-rose-600 hover:bg-rose-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs">
+                        💸 Bayar Denda ke Bank
+                    </button>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 7. FUNGSI TRANSAKSI KEWANGAN & HARTANAH
+        // =========================================================================
+        function buyProperty(propId, playerId) {
+            const prop = gameState.properties.find(p => p.id === propId);
+            const player = gameState.players.find(p => p.id === playerId);
+            if (!prop || !player) return;
+
+            if (player.balance < prop.price) {
+                showToast("Baki Tidak Mencukupi", `${player.name} hanya ada ${formatMoney(player.balance)}.`, true);
+                return;
+            }
+
+            player.balance -= prop.price;
+            prop.ownerId = player.id;
+            addLog(`🏠 <strong>${player.name}</strong> membeli <strong>${prop.name}</strong> (${formatMoney(prop.price)}).`);
+            showToast("Pembelian Berjaya", `${prop.name} kini milik ${player.name}!`);
+            closeActionPanel();
+        }
+
+        function payRent(propId, payerId) {
+            const prop = gameState.properties.find(p => p.id === propId);
+            const payer = gameState.players.find(p => p.id === payerId);
+            const owner = gameState.players.find(p => p.id === prop.ownerId);
+            const amount = calculateRent(prop);
+
+            if (payer.balance < amount) {
+                showToast("Amaran Muflis!", `${payer.name} tidak cukup wang untuk bayar sewa ${formatMoney(amount)}!`, true);
+                return;
+            }
+
+            payer.balance -= amount;
+            owner.balance += amount;
+            addLog(`💸 <strong>${payer.name}</strong> membayar sewa <strong>${formatMoney(amount)}</strong> kepada <strong>${owner.name}</strong> (${prop.name}).`);
+            showToast("Sewa Dibayar", `${formatMoney(amount)} dipindahkan ke ${owner.name}.`);
+            closeActionPanel();
+        }
+
+        function payUtilityRent(propId, payerId, multiplier) {
+            const dice = parseInt(document.getElementById('dice-roll-input').value);
+            if (!dice || dice < 2 || dice > 12) {
+                showToast("Input Dadu", "Sila masukkan jumlah mata dadu (2 hingga 12).", true);
+                return;
+            }
+            const prop = gameState.properties.find(p => p.id === propId);
+            const payer = gameState.players.find(p => p.id === payerId);
+            const owner = gameState.players.find(p => p.id === prop.ownerId);
+            const amount = dice * multiplier;
+
+            if (payer.balance < amount) {
+                showToast("Amaran Muflis!", `${payer.name} tidak cukup wang (${formatMoney(amount)})!`, true);
+                return;
+            }
+
+            payer.balance -= amount;
+            owner.balance += amount;
+            addLog(`⚡ <strong>${payer.name}</strong> bayar bil ${prop.name} <strong>${formatMoney(amount)}</strong> (Dadu ${dice}x${multiplier}) kepada <strong>${owner.name}</strong>.`);
+            showToast("Bil Utiliti Dibayar", `${formatMoney(amount)} dibayar kepada ${owner.name}.`);
+            closeActionPanel();
+        }
+
+        function buildHouse(propId) {
+            const prop = gameState.properties.find(p => p.id === propId);
+            const owner = gameState.players.find(p => p.id === prop.ownerId);
+            if (prop.houses >= 5) return;
+
+            if (prop.mortgaged) {
+                showToast("Tidak Boleh Bina", "Tebus gadai hartanah ini dahulu.", true);
+                return;
+            }
+            if (gameState.buildRule !== 'free') {
+                const groupProps = gameState.properties.filter(p => p.group === prop.group);
+                if (!groupProps.every(p => p.ownerId === owner.id)) {
+                    showToast("Tidak Boleh Bina", `${owner.name} perlu memiliki semua tapak kumpulan ${prop.group} sebelum membina rumah.`, true);
+                    return;
+                }
+                if (groupProps.some(p => p.mortgaged)) {
+                    showToast("Tidak Boleh Bina", `Ada hartanah kumpulan ${prop.group} yang masih digadai. Tebus dahulu.`, true);
+                    return;
+                }
+            }
+
+            if (owner.balance < prop.houseCost) {
+                showToast("Baki Tidak Cukup", `Kos bina rumah ialah ${formatMoney(prop.houseCost)}.`, true);
+                return;
+            }
+
+            owner.balance -= prop.houseCost;
+            prop.houses += 1;
+            const binaan = prop.houses === 5 ? "Hotel" : `Rumah ke-${prop.houses}`;
+            addLog(`🏗️ <strong>${owner.name}</strong> membina <strong>${binaan}</strong> di ${prop.name} (-${formatMoney(prop.houseCost)}).`);
+            showToast("Binaan Berjaya", `${binaan} dibina di ${prop.name}!`);
+            openPropertyAction(prop); // Segarkan panel
+        }
+
+        function sellHouse(propId) {
+            const prop = gameState.properties.find(p => p.id === propId);
+            const owner = gameState.players.find(p => p.id === prop.ownerId);
+            if (prop.houses <= 0) return;
+
+            const refund = Math.round(prop.houseCost / 2);
+            prop.houses -= 1;
+            owner.balance += refund;
+            addLog(`🏚️ <strong>${owner.name}</strong> menjual 1 bangunan di ${prop.name} (+${formatMoney(refund)}).`);
+            showToast("Bangunan Dijual", `+${formatMoney(refund)} dikreditkan ke akaun ${owner.name}.`);
+            openPropertyAction(prop);
+        }
+
+        function toggleMortgage(propId) {
+            const prop = gameState.properties.find(p => p.id === propId);
+            const owner = gameState.players.find(p => p.id === prop.ownerId);
+            const mortgageVal = prop.mortgage;
+
+            if (!prop.mortgaged) {
+                if (gameState.properties.some(p => p.group === prop.group && p.houses > 0)) {
+                    showToast("Tidak Boleh Gadai", "Sila jual semua rumah/hotel dalam kumpulan warna ini dahulu.", true);
+                    return;
+                }
+                prop.mortgaged = true;
+                owner.balance += mortgageVal;
+                addLog(`🏦 <strong>${owner.name}</strong> menggadai ${prop.name} (+${formatMoney(mortgageVal)}).`);
+                showToast("Hartanah Digadai", `${formatMoney(mortgageVal)} dimasukkan ke akaun ${owner.name}.`);
+            } else {
+                const unmortgageVal = prop.mortgage + prop.redeemFee; // Nilai gadaian + faedah (ikut Excel)
+                if (owner.balance < unmortgageVal) {
+                    showToast("Baki Tidak Cukup", `Kos tebus gadai (termasuk faedah) ialah ${formatMoney(unmortgageVal)}.`, true);
+                    return;
+                }
+                prop.mortgaged = false;
+                owner.balance -= unmortgageVal;
+                addLog(`🏦 <strong>${owner.name}</strong> menebus gadai ${prop.name} (-${formatMoney(unmortgageVal)}).`);
+                showToast("Gadaian Ditebus", `${prop.name} kembali aktif!`);
+            }
+            openPropertyAction(prop);
+        }
+
+        function returnToBank(propId) {
+            const prop = gameState.properties.find(p => p.id === propId);
+            prop.ownerId = null;
+            prop.houses = 0;
+            prop.mortgaged = false;
+            addLog(`🔄 <strong>${prop.name}</strong> dipulangkan semula kepada Bank.`);
+            showToast("Dipulangkan", `${prop.name} kini milik Bank semula.`);
+            closeActionPanel();
+        }
+
+        function processSalary(playerId) {
+            const player = gameState.players.find(p => p.id === playerId);
+            const salActual = gameState.salaryAmount || 1400;
+            player.balance += salActual;
+            addLog(`🏁 <strong>${player.name}</strong> lulus petak MULA (+RM${salActual.toLocaleString("en-MY")}).`);
+            showToast("Gaji Dikreditkan!", `${player.name} menerima RM${salActual.toLocaleString("en-MY")}.`);
+            closeActionPanel();
+        }
+
+        // =========================================================================
+        // 8. MODAL TRANSAKSI MANUAL (GAJI, KEPUTUSAN, NASIB, PINDAHAN P2P)
+        // =========================================================================
+        function openManualModal(type, preselectedPlayerId = "") {
+            const modal = document.getElementById('manual-modal');
+            const title = document.getElementById('modal-title');
+            const content = document.getElementById('modal-content');
+            modal.classList.remove('hidden');
+
+            const optionsFor = (selId) => gameState.players.map(p => 
+                `<option value="${p.id}" ${p.id === selId ? 'selected' : ''}>${p.name} (${formatMoney(p.balance)})</option>`
+            ).join('');
+            const playerOptions = optionsFor(preselectedPlayerId);
+            const firstOther = gameState.players.find(p => p.id !== preselectedPlayerId);
+            const playerOptionsTo = optionsFor(firstOther ? firstOther.id : preselectedPlayerId);
+
+            if (type === 'salary') {
+                const salActual = gameState.salaryAmount || 1400;
+                title.innerText = "🏁 Lulus Petak MULA (+Gaji)";
+                content.innerHTML = `
+                    <p class="text-xs text-slate-300">Pilih pemain yang melepasi petak MULA untuk menerima <strong>RM${salActual.toLocaleString("en-MY")}</strong>:</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        ${gameState.players.map(p => `
+                            <button onclick="processSalary('${p.id}'); closeManualModal();" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-3 rounded-xl text-sm">
+                                + ${p.name}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (type === 'receive' || type === 'pay') {
+                const isReceive = type === 'receive';
+                title.innerText = isReceive ? "🎁 Terima Wang Dari Bank" : "💸 Bayar Wang Ke Bank";
+                content.innerHTML = `
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Pilih Pemain</label>
+                        <select id="manual-player" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-sm text-white">${playerOptions}</select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Jumlah (RM)</label>
+                        <input type="number" id="manual-amount" min="1" placeholder="Contoh: 1000" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-lg font-bold text-white">
+                        <div class="flex flex-wrap gap-2 mt-2">
+                            ${[100, 200, 500, 1000, 1500, 2000].map(amt => `
+                                <button onclick="document.getElementById('manual-amount').value=${amt}" class="bg-slate-700 hover:bg-slate-600 px-2 py-1 rounded text-xs font-semibold">${formatMoney(amt)}</button>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <button onclick="executeBankTransaction('${type}')" class="w-full ${isReceive ? 'bg-emerald-500 text-slate-950' : 'bg-rose-600 text-white'} font-extrabold py-3 rounded-xl text-sm">
+                        Sahkan Transaksi
+                    </button>
+                `;
+            } else if (type === 'transfer') {
+                title.innerText = "🤝 Pindahan Wang Antara Pemain";
+                content.innerHTML = `
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Dari (Pembayar)</label>
+                        <select id="transfer-from" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-sm text-white">${playerOptions}</select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Kepada (Penerima)</label>
+                        <select id="transfer-to" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-sm text-white">${playerOptionsTo}</select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Jumlah (RM)</label>
+                        <input type="number" id="transfer-amount" min="1" placeholder="Contoh: 500" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-lg font-bold text-white">
+                    </div>
+                    <button onclick="executeTransfer()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-3 rounded-xl text-sm">
+                        Pindahkan Sekarang
+                    </button>
+                `;
+            }
+        }
+
+        function closeManualModal() {
+            document.getElementById('manual-modal').classList.add('hidden');
+        }
+
+        function executeBankTransaction(type) {
+            const playerId = document.getElementById('manual-player').value;
+            const amount = parseInt(document.getElementById('manual-amount').value);
+            if (!amount || amount <= 0) {
+                showToast("Jumlah Tidak Sah", "Sila masukkan jumlah wang yang sah.", true);
+                return;
+            }
+            const player = gameState.players.find(p => p.id === playerId);
+
+            if (type === 'receive') {
+                player.balance += amount;
+                addLog(`🎁 <strong>${player.name}</strong> menerima <strong>${formatMoney(amount)}</strong> dari Bank.`);
+                showToast("Wang Diterima", `${formatMoney(amount)} dimasukkan ke akaun ${player.name}.`);
+            } else {
+                if (player.balance < amount) {
+                    showToast("Baki Tidak Mencukupi", `${player.name} tidak cukup baki untuk membayar ${formatMoney(amount)}.`, true);
+                    return;
+                }
+                player.balance -= amount;
+                addLog(`💸 <strong>${player.name}</strong> membayar <strong>${formatMoney(amount)}</strong> kepada Bank.`);
+                showToast("Bayaran Selesai", `${formatMoney(amount)} ditolak dari akaun ${player.name}.`);
+            }
+            closeManualModal();
+        }
+
+        function executeTransfer() {
+            const fromId = document.getElementById('transfer-from').value;
+            const toId = document.getElementById('transfer-to').value;
+            const amount = parseInt(document.getElementById('transfer-amount').value);
+
+            if (fromId === toId) {
+                showToast("Ralat", "Pembayar dan penerima tidak boleh orang yang sama.", true);
+                return;
+            }
+            if (!amount || amount <= 0) {
+                showToast("Jumlah Tidak Sah", "Sila masukkan jumlah yang sah.", true);
+                return;
+            }
+
+            const payer = gameState.players.find(p => p.id === fromId);
+            const receiver = gameState.players.find(p => p.id === toId);
+
+            if (payer.balance < amount) {
+                showToast("Baki Tidak Cukup", `${payer.name} hanya ada ${formatMoney(payer.balance)}.`, true);
+                return;
+            }
+
+            payer.balance -= amount;
+            receiver.balance += amount;
+            addLog(`🤝 <strong>${payer.name}</strong> memindahkan <strong>${formatMoney(amount)}</strong> kepada <strong>${receiver.name}</strong>.`);
+            showToast("Pindahan Berjaya", `${formatMoney(amount)} dipindahkan ke ${receiver.name}.`);
+            closeManualModal();
+        }
+
+        // =========================================================================
+        // 9. PENJANA KOD QR UNTUK CETAKAN
+        // =========================================================================
+        function generatePrintableQRCodes() {
+            const pGrid = document.getElementById('qr-players-grid');
+            const propGrid = document.getElementById('qr-properties-grid');
+            pGrid.innerHTML = "";
+            propGrid.innerHTML = "";
+
+            // Kad Pemain
+            gameState.players.forEach(p => {
+                const card = document.createElement('div');
+                card.className = "border-2 border-slate-800 rounded-xl p-3 flex flex-col items-center text-center bg-slate-50";
+                card.innerHTML = `
+                    <div class="text-[10px] font-bold uppercase tracking-widest text-slate-500">KAD BANK SAIDINA</div>
+                    <div class="font-extrabold text-base text-slate-900 mb-2">${p.name}</div>
+                    <div id="qr-img-${p.id}" class="p-1 bg-white border border-slate-300 rounded"></div>
+                    <div class="text-[10px] font-mono text-slate-500 mt-1">${p.id}</div>
+                `;
+                pGrid.appendChild(card);
+                new QRCode(document.getElementById(`qr-img-${p.id}`), {
+                    text: p.id, width: 100, height: 100
+                });
+            });
+
+            // Pelekat Hartanah
+            gameState.properties.forEach(prop => {
+                const card = document.createElement('div');
+                card.className = "border border-slate-400 rounded-lg p-2 flex flex-col items-center text-center";
+                card.innerHTML = `
+                    <div class="w-full text-[9px] font-bold px-1 py-0.5 rounded mb-1 border border-slate-300" style="background-color: ${prop.color}; color: ${textOn(prop.color)}">${prop.group}</div>
+                    <div class="font-bold text-xs text-slate-900 leading-tight mb-1.5 h-8 flex items-center">${prop.name}</div>
+                    <div id="qr-img-${prop.id}" class="p-1 bg-white"></div>
+                    <div class="text-[9px] font-mono text-slate-500 mt-1">${prop.id} • ${formatMoney(prop.price)}</div>
+                `;
+                propGrid.appendChild(card);
+                new QRCode(document.getElementById(`qr-img-${prop.id}`), {
+                    text: prop.id, width: 75, height: 75
+                });
+            });
+        }
+
+        // Fungsi Cetak Khas (Berfungsi walaupun di dalam iFrame / Preview yang menyekat window.print)
+        function printQRCards() {
+            const printArea = document.getElementById('print-area');
+            if (!printArea || !printArea.innerHTML.trim()) {
+                generatePrintableQRCodes();
+            }
+
+            // Tukar semua elemen <canvas> QR kepada tag <img> supaya tidak hilang apabila dipindah ke tetingkap cetak
+            const clone = printArea.cloneNode(true);
+            const origBoxes = printArea.querySelectorAll('[id^="qr-img-"]');
+            const cloneBoxes = clone.querySelectorAll('[id^="qr-img-"]');
+
+            origBoxes.forEach((box, idx) => {
+                try {
+                    const canvas = box.querySelector('canvas');
+                    const existingImg = box.querySelector('img');
+                    let dataUrl = '';
+                    let size = '100px';
+
+                    if (canvas) {
+                        dataUrl = canvas.toDataURL('image/png');
+                        size = (canvas.width || 100) + 'px';
+                    } else if (existingImg && existingImg.src) {
+                        dataUrl = existingImg.src;
+                        size = (existingImg.width || 100) + 'px';
+                    }
+
+                    if (dataUrl && cloneBoxes[idx]) {
+                        // Kosongkan bekas supaya QRCode.js tidak memaparkan dua imej bertindih
+                        cloneBoxes[idx].innerHTML = '';
+                        const cleanImg = document.createElement('img');
+                        cleanImg.src = dataUrl;
+                        cleanImg.style.width = size;
+                        cleanImg.style.height = size;
+                        cleanImg.style.margin = '0 auto';
+                        cleanImg.style.display = 'block';
+                        cleanImg.style.imageRendering = 'pixelated';
+                        cloneBoxes[idx].appendChild(cleanImg);
+                    }
+                } catch (e) {
+                    console.error("Ralat menukar kanvas QR:", e);
+                }
+            });
+
+            // Cuba buka tetingkap cetakan baharu (mengatasi sekatan iFrame Preview)
+            const printWin = window.open('', '_blank', 'width=900,height=700');
+            if (printWin) {
+                printWin.document.open();
+                printWin.document.write(`
+                    <!DOCTYPE html>
+                    <html lang="ms">
+                    <head>
+                        <meta charset="UTF-8">
+                        <title>Cetak Kad QR Saidina</title>
+                        <script src="https://cdn.tailwindcss.com"><\/script>
+                        <style>
+                            body { font-family: sans-serif; background: #fff; color: #0f172a; padding: 20px; }
+                            @media print {
+                                .no-print-bar { display: none !important; }
+                                body { padding: 0; }
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="no-print-bar bg-slate-100 border border-slate-300 p-3 rounded-xl mb-4 flex justify-between items-center">
+                            <span class="text-sm font-bold text-slate-700">Sedia untuk dicetak atau disimpan sebagai PDF:</span>
+                            <button onclick="window.print()" class="bg-emerald-600 text-white font-bold px-4 py-2 rounded-lg text-sm cursor-pointer">
+                                🖨️ Cetak Sekarang
+                            </button>
+                        </div>
+                        ${clone.outerHTML}
+                        <script>
+                            setTimeout(() => { window.print(); }, 600);
+                        <\/script>
+                    </body>
+                    </html>
+                `);
+                printWin.document.close();
+            } else {
+                // Jika pop-up disekat pelayar, guna cetakan terus pada halaman semasa
+                showToast("Dialog Cetakan", "Membuka dialog cetakan pelayar...");
+                setTimeout(() => window.print(), 200);
+            }
+        }
+
+        // =========================================================================
+        // 10. TETAPAN PERMAINAN BARU
+        // =========================================================================
+        function applyPresetValues(startVal, salaryVal, scaleVal) {
+            document.getElementById('setup-start-money').value = startVal;
+            document.getElementById('setup-salary-money').value = salaryVal;
+            document.getElementById('setup-prop-scale').value = scaleVal;
+        }
+
+        function renderSetupInputs() {
+            const container = document.getElementById('setup-players-inputs');
+            let html = "";
+            for (let i = 1; i <= 6; i++) {
+                const existing = gameState.players[i - 1]?.name || "";
+                html += `
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-slate-400 w-16">Pemain ${i}:</span>
+                        <input type="text" id="setup-p-${i}" value="${existing}" placeholder="${i <= 2 ? 'Wajib diisi' : 'Kosongkan jika tiada'}" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white w-full">
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+
+            const ruleRadio = document.querySelector(`input[name="build_rule"][value="${gameState.buildRule === 'free' ? 'free' : 'all'}"]`);
+            if (ruleRadio) ruleRadio.checked = true;
+            if (document.getElementById('setup-start-money')) {
+                document.getElementById('setup-start-money').value = gameState.startMoney || 10000;
+                document.getElementById('setup-salary-money').value = gameState.salaryAmount || 1400;
+                document.getElementById('setup-prop-scale').value = gameState.scale || 10;
+            }
+        }
+
+        function resetAndStartGame() {
+            const edition = document.querySelector('input[name="board_edition"]:checked').value;
+            const startMoney = parseInt(document.getElementById('setup-start-money').value) || 10000;
+            const salaryAmount = parseInt(document.getElementById('setup-salary-money').value) || 1400;
+            const scale = parseInt(document.getElementById('setup-prop-scale').value) || 10;
+            const buildRule = document.querySelector('input[name="build_rule"]:checked').value;
+            const names = [];
+            for (let i = 1; i <= 6; i++) {
+                const val = document.getElementById(`setup-p-${i}`).value.trim();
+                if (val) names.push(val);
+            }
+
+            if (names.length < 2) {
+                showToast("Pemain Tidak Cukup", "Sila masukkan sekurang-kurangnya 2 nama pemain.", true);
+                return;
+            }
+
+            createDefaultGame(edition, scale, startMoney, salaryAmount, names, buildRule);
+            switchTab('terminal');
+            showToast("Permainan Dimulakan!", `Modal ditetapkan ke RM${startMoney.toLocaleString("en-MY")} & Gaji RM${salaryAmount.toLocaleString("en-MY")}.`);
+        }
+
+        // Mulakan Aplikasi segera (Sesuai untuk Google Sites & pelayar biasa)
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
